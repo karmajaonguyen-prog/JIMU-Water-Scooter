@@ -1,1531 +1,1659 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vinpearl Ocean Pearl Diver - Lobby Arcade</title>
-  <!-- Google Fonts & Tailwind CDN -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    * {
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: manipulation;
-    }
-    body {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-      background: radial-gradient(circle at 50% 30%, #003756, #001328 90%);
-      overflow: hidden;
-    }
-    .arcade-shadow {
-      box-shadow: 0 15px 50px rgba(0, 195, 255, 0.25), 0 0 30px rgba(0, 242, 254, 0.15);
-    }
-    .gold-glow {
-      text-shadow: 0 0 10px rgba(255, 215, 0, 0.85), 0 0 22px rgba(255, 170, 0, 0.5);
-    }
-    .pearl-pulse {
-      animation: pulse 2s infinite ease-in-out;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.06); filter: brightness(1.15); }
-    }
-    /* Nha Trang Ocean Sun Shafts */
-    .sun-shafts {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 75%;
-      background: repeating-linear-gradient(112deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 45px, transparent 45px, transparent 130px);
-      pointer-events: none;
-      animation: raysMove 16s ease-in-out infinite alternate;
-    }
-    @keyframes raysMove {
-      0% { transform: skewX(-7deg) translateX(-20px); opacity: 0.6; }
-      100% { transform: skewX(7deg) translateX(20px); opacity: 0.95; }
-    }
-
-    /* Portrait rotation prompt */
-    @media (orientation: portrait) and (max-width: 900px) {
-      #rotatePrompt {
-        display: flex !important;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WATER SCOOTER: CORAL RUSH (16:9)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Rubik:ital,wght@0,700;0,800;0,900;1,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .font-arcade {
+            font-family: 'Rubik', 'Fredoka', sans-serif;
+            letter-spacing: 0.03em;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .arcade-title-shadow {
+            text-shadow: 0 4px 0 #0c4a6e, 0 8px 20px rgba(0, 0, 0, 0.55);
+        }
+        .hud-text-shadow {
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+        }
+        /* Strict 16:9 Aspect Ratio Container that never distorts */
+        #viewport-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 56.25vw; /* 9 / 16 = 0.5625 */
+            max-height: 100vh;
+            max-width: 177.78vh; /* 16 / 9 = 1.7778 */
+            aspect-ratio: 16 / 9;
+            background: #0891b2;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.8s ease-in-out infinite;
+        }
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7), 0 8px 0 #b45309; }
+            50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0), 0 8px 0 #b45309; }
+        }
+        .btn-arcade {
+            animation: pulseRing 2s infinite;
+            box-shadow: 0 6px 0 #b45309;
+        }
+        .btn-arcade:active {
+            transform: translateY(4px) !important;
+            box-shadow: 0 2px 0 #b45309 !important;
+        }
+    </style>
 </head>
-<body class="w-screen h-screen flex items-center justify-center p-2 sm:p-4 text-white">
+<body>
 
-  <!-- Portrait Orientation Warning -->
-  <div id="rotatePrompt" class="hidden fixed inset-0 z-50 bg-blue-950/95 flex-col items-center justify-center p-6 text-center backdrop-blur-md">
-    <div class="text-6xl mb-4 animate-bounce">🔄</div>
-    <h2 class="text-2xl font-black text-amber-300 mb-2 uppercase">PLEASE ROTATE YOUR DEVICE</h2>
-    <p class="text-cyan-200 text-sm max-w-sm">This game is designed for 16:9 Widescreen Landscape Kiosk Displays at the Vinpearl Nha Trang Resort Lobby.</p>
-  </div>
+    <!-- Strictly Locked 16:9 Game Viewport -->
+    <div id="viewport-wrapper">
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
-  <!-- Widescreen 16:9 Kiosk Arcade Cabinet Container -->
-  <div class="relative w-full h-full max-w-[1360px] max-h-[760px] aspect-[16/9] bg-gradient-to-b from-sky-900/90 to-blue-950/95 rounded-3xl p-3 sm:p-4 border-4 border-cyan-400/50 arcade-shadow flex flex-col justify-between overflow-hidden backdrop-blur-md">
-    
-    <!-- Underwater Sun Rays -->
-    <div class="sun-shafts"></div>
-
-    <!-- Top Brand & Kiosk Control Bar -->
-    <header class="relative z-10 flex items-center justify-between px-4 py-2 bg-cyan-950/75 rounded-2xl border border-cyan-500/30 backdrop-blur-sm">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-200 flex items-center justify-center shadow-md border border-white/50">
-          <span class="text-blue-950 text-xl font-black">V</span>
-        </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <h1 class="text-sm sm:text-lg font-black tracking-wider text-cyan-200 uppercase leading-none">VINPEARL NHA TRANG - OCEAN PEARL DIVER</h1>
-            <span class="hidden md:inline-block px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-bold uppercase">Lobby Arcade</span>
-          </div>
-          <p class="text-[11px] text-cyan-400 tracking-widest font-semibold">CORAL REEF ADVENTURE &bull; 1-BUTTON KIOSK GAME</p>
-        </div>
-      </div>
-
-      <!-- Kiosk Controls (Audio, Leaderboard, Fullscreen) -->
-      <div class="flex items-center space-x-2">
-        <button id="bgmToggleBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-cyan-200 text-xs font-bold active:scale-95 transition">
-          <span id="bgmIcon">🎵</span>
-          <span id="bgmLabel" class="hidden sm:inline">MUSIC: ON</span>
-        </button>
-
-        <button id="leaderboardBtn" class="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-amber-300 text-xs font-bold active:scale-95 transition" title="Resort Lobby Leaderboard">
-          <span>🏆</span>
-          <span class="hidden sm:inline">TOP DIVERS</span>
-        </button>
-
-        <button id="fullscreenBtn" class="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-cyan-900/70 hover:bg-cyan-800 border border-cyan-400/40 text-cyan-200 text-xs font-bold active:scale-95 transition" title="Toggle Fullscreen">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-          </svg>
-          <span class="hidden md:inline">FULLSCREEN</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Main Landscape Game Canvas Area -->
-    <div class="relative flex-1 my-2 rounded-2xl overflow-hidden border-2 border-cyan-400/40 bg-gradient-to-b from-sky-400 via-teal-600 to-blue-950">
-      <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
-
-      <!-- Live HUD Overlay -->
-      <div id="hud" class="absolute top-3 left-5 right-5 flex justify-between items-center pointer-events-none transition-opacity duration-300 opacity-0">
-        <div class="flex items-center space-x-3">
-          <div class="bg-blue-950/80 border border-cyan-400/50 rounded-2xl px-4 py-1.5 shadow-lg backdrop-blur-sm flex items-center space-x-3">
-            <span class="text-2xl">🦪</span>
-            <div>
-              <div class="text-[10px] uppercase text-cyan-300 font-bold tracking-wider leading-none">SCORE</div>
-              <div id="scoreDisplay" class="text-2xl sm:text-3xl font-black text-amber-300 gold-glow leading-tight">0</div>
+        <!-- Minimalist Top HUD (Unobtrusive, tucked at the very top edge) -->
+        <div id="hud" class="absolute top-3 left-5 right-5 flex items-center justify-between pointer-events-none z-10 hidden">
+            <!-- Left: Score & Active Status Badges -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-slate-950/65 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full flex items-center gap-2.5 shadow-lg">
+                    <span class="text-cyan-300 text-[11px] font-extrabold tracking-widest uppercase">SCORE</span>
+                    <span id="hud-score" class="font-arcade text-white text-2xl font-black leading-none tabular-nums hud-text-shadow">0</span>
+                </div>
+                <div id="combo-badge" class="hidden bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-arcade font-black text-xs tracking-wider px-3.5 py-1.5 rounded-full shadow-lg border border-yellow-200 uppercase">
+                    COMBO x2
+                </div>
+                <div id="shield-badge" class="hidden bg-cyan-500/85 border border-cyan-200 text-white font-extrabold text-[11px] tracking-wider px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 uppercase">
+                    <span>🛡️</span> <span>SHIELD ACTIVE</span>
+                </div>
             </div>
-          </div>
 
-          <div id="comboBadge" class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 rounded-2xl px-3.5 py-1.5 shadow-xl transform scale-0 transition-transform duration-200 border border-white/40">
-            <div class="text-[9px] uppercase text-yellow-100 font-black tracking-wider text-center">COMBO</div>
-            <div id="comboDisplay" class="text-xl font-black text-white text-center leading-none">x2</div>
-          </div>
-        </div>
-
-        <div class="bg-blue-950/80 border border-cyan-400/50 rounded-2xl px-4 py-1.5 shadow-lg backdrop-blur-sm flex items-center space-x-3 text-right">
-          <div>
-            <div class="text-[10px] uppercase text-cyan-300 font-bold tracking-wider leading-none">BEST SCORE</div>
-            <div id="highScoreDisplay" class="text-xl sm:text-2xl font-black text-white leading-tight">0</div>
-          </div>
-          <span class="text-2xl">👑</span>
-        </div>
-      </div>
-
-      <!-- Attract Screen (Start Overlay) -->
-      <div id="startOverlay" class="absolute inset-0 flex flex-col lg:flex-row items-center justify-between px-6 py-4 bg-gradient-to-r from-blue-950/85 via-blue-950/60 to-blue-950/85 backdrop-blur-[2px]">
-        
-        <!-- Left Column: Title, Hero Preview & Call to Action -->
-        <div class="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left max-w-xl">
-          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-bold mb-2">
-            <span>🌊 NHA TRANG BAY CORAL EXPEDITION</span>
-          </div>
-
-          <h2 class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-cyan-200 gold-glow leading-tight mb-2 uppercase tracking-wide">
-            VINPEARL OCEAN PEARL DIVER
-          </h2>
-
-          <p class="text-xs sm:text-sm text-cyan-100 mb-4 font-semibold leading-relaxed max-w-lg">
-            ONE-BUTTON ARCADE: <span class="text-amber-300 font-bold">PRESS OR HOLD</span> TO BOOST UP, <span class="text-cyan-300 font-bold">RELEASE</span> TO DIVE DOWN. DODGE THE LIVING CORAL REEFS &amp; COLLECT LUMINOUS PEARLS!
-          </p>
-
-          <button id="tapToStartBtn" class="pearl-pulse w-full sm:w-auto py-3.5 px-8 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-blue-950 font-black text-base sm:text-lg tracking-wider shadow-2xl active:scale-95 transition transform duration-150 border-2 border-white">
-            TAP ANYWHERE OR PRESS BUTTON TO START 🚀
-          </button>
-
-          <div class="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-3 text-[11px] text-cyan-200">
-            <span class="bg-sky-950/80 px-3 py-1 rounded-full border border-cyan-400/30">⚪ White Pearl: <b>+10 PTS</b></span>
-            <span class="bg-sky-950/80 px-3 py-1 rounded-full border border-amber-400/40 text-amber-200">🌟 Golden VIP Pearl: <b>+30 PTS</b></span>
-            <span class="bg-sky-950/80 px-3 py-1 rounded-full border border-pink-400/40 text-pink-200">🪸 Watch Out For Coral Reefs!</span>
-          </div>
-        </div>
-
-        <!-- Right Column: Resort Lobby Leaderboard Preview -->
-        <div class="hidden lg:flex flex-col w-80 bg-blue-950/85 border-2 border-cyan-400/40 rounded-2xl p-4 shadow-2xl backdrop-blur-md">
-          <div class="flex items-center justify-between border-b border-cyan-700/50 pb-2 mb-2.5">
-            <div class="flex items-center space-x-2">
-              <span class="text-xl">🏆</span>
-              <div>
-                <h3 class="text-xs font-black text-amber-300 uppercase tracking-wider">RESORT LOBBY LEADERBOARD</h3>
-                <p class="text-[10px] text-cyan-300 font-semibold">TOP DIVERS TODAY</p>
-              </div>
+            <!-- Center: Scooter Turbo Charge Bar with Custom Golden Crest SVG -->
+            <div class="flex items-center gap-3 bg-slate-950/65 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full shadow-lg">
+                <span class="text-amber-300 text-[11px] font-extrabold tracking-widest uppercase flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0 drop-shadow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="crestGradHud" x1="15%" y1="90%" x2="85%" y2="10%">
+                                <stop offset="0%" stop-color="#D97706" />
+                                <stop offset="55%" stop-color="#F59E0B" />
+                                <stop offset="100%" stop-color="#FDE047" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M 88 8 C 52 19 37 44 43 68 C 31 54 16 47 4 46 C 19 56 32 67 35 77 C 37 82 31 85 21 83 C 33 93 52 94 64 85 C 74 77 73 61 65 49 C 57 36 69 20 88 8 Z" fill="url(#crestGradHud)" stroke="#FEF08A" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                    <span>TURBO CHARGE</span>
+                </span>
+                <div class="w-36 h-3 bg-slate-800/90 rounded-full overflow-hidden border border-white/15 p-0.5">
+                    <div id="turbo-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-300 rounded-full transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <span id="turbo-status" class="text-[11px] font-extrabold text-amber-200 w-20 text-right tabular-nums tracking-wider uppercase">0/5</span>
             </div>
-          </div>
-          <div id="attractLeaderboardList" class="space-y-1.5 text-xs">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-      </div>
 
-      <!-- Game Over Modal (With 15-Second Kiosk Auto-Reset) -->
-      <div id="gameOverOverlay" class="absolute inset-0 hidden flex flex-col items-center justify-center p-4 bg-blue-950/90 backdrop-blur-md text-center z-20">
-        <div class="text-4xl sm:text-5xl mb-1">🏝️</div>
-        <h3 class="text-2xl sm:text-4xl font-black text-amber-300 gold-glow mb-0.5 uppercase">DIVE COMPLETE!</h3>
-        <p class="text-xs sm:text-sm text-cyan-300 mb-3 font-semibold">Great job exploring the vibrant coral reefs of Hon Tre Island!</p>
-
-        <div class="w-full max-w-md bg-cyan-900/50 rounded-2xl p-4 border-2 border-cyan-400/40 mb-4 shadow-xl grid grid-cols-3 gap-2">
-          <div class="bg-blue-950/60 p-2.5 rounded-xl border border-cyan-500/30">
-            <div class="text-[10px] text-cyan-300 font-bold uppercase">YOUR SCORE</div>
-            <div id="finalScore" class="text-2xl sm:text-3xl font-black text-amber-300 gold-glow">0</div>
-          </div>
-          <div class="bg-blue-950/60 p-2.5 rounded-xl border border-cyan-500/30">
-            <div class="text-[10px] text-cyan-300 font-bold uppercase">PEARLS COLLECTED</div>
-            <div id="finalPearls" class="text-2xl sm:text-3xl font-black text-cyan-200">0</div>
-          </div>
-          <div class="bg-blue-950/60 p-2.5 rounded-xl border border-cyan-500/30">
-            <div class="text-[10px] text-cyan-300 font-bold uppercase">MAX COMBO</div>
-            <div id="finalCombo" class="text-2xl sm:text-3xl font-black text-pink-300">x1</div>
-          </div>
-        </div>
-
-        <div id="newRecordBadge" class="hidden mb-3 py-1 px-4 bg-gradient-to-r from-yellow-400 to-amber-500 text-blue-950 font-black text-xs rounded-full uppercase tracking-wider animate-pulse">
-          🎉 NEW RESORT LOBBY HIGH SCORE! 🎉
-        </div>
-
-        <div class="flex items-center space-x-3 w-full max-w-sm">
-          <button id="retryBtn" class="flex-1 py-3 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-blue-950 font-black text-base shadow-xl active:scale-95 transition transform border-2 border-white uppercase">
-            LƯU ĐIỂM & CHƠI LẠI 🚀
-          </button>
-        </div>
-        <p id="autoResetTimer" class="text-[11px] text-cyan-400/80 mt-2.5 font-semibold">Returning to lobby screen in: 15s</p>
-      </div>
-
-      <!-- Full Leaderboard Modal -->
-      <div id="leaderboardModal" class="absolute inset-0 hidden flex flex-col items-center justify-center p-6 bg-blue-950/95 backdrop-blur-md z-30">
-        <div class="w-full max-w-md bg-gradient-to-b from-sky-900 to-blue-950 rounded-3xl p-6 border-2 border-amber-400/50 shadow-2xl">
-          <div class="flex justify-between items-center mb-4">
-            <div class="flex items-center space-x-2">
-              <span class="text-3xl">🏆</span>
-              <div>
-                <h3 class="text-lg font-black text-amber-300 uppercase leading-none">RESORT LOBBY LEADERBOARD</h3>
-                <span class="text-[10px] text-cyan-300 font-semibold">TOP DIVERS &bull; VINPEARL NHA TRANG</span>
-              </div>
+            <!-- Right: Best Score & Quick Controls -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <div class="bg-slate-950/65 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full flex items-center gap-2 shadow-lg pointer-events-none">
+                    <svg class="w-4 h-4 shrink-0 drop-shadow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 88 8 C 52 19 37 44 43 68 C 31 54 16 47 4 46 C 19 56 32 67 35 77 C 37 82 31 85 21 83 C 33 93 52 94 64 85 C 74 77 73 61 65 49 C 57 36 69 20 88 8 Z" fill="url(#crestGradHud)" stroke="#FEF08A" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="text-amber-300 text-[11px] font-extrabold tracking-widest uppercase">BEST</span>
+                    <span id="hud-best" class="font-arcade text-amber-400 text-xl font-black leading-none tabular-nums hud-text-shadow">0</span>
+                </div>
+                <button id="hud-sound-btn" title="Toggle Sound" class="bg-slate-950/65 hover:bg-slate-800/90 text-white border border-white/20 px-3 h-9 rounded-full flex items-center justify-center gap-1.5 transition shadow-lg text-[11px] font-extrabold tracking-wider uppercase">
+                    <span id="hud-sound-icon">🔊</span>
+                </button>
+                <button id="hud-pause-btn" title="Pause Game (P)" class="bg-slate-950/65 hover:bg-slate-800/90 text-white border border-white/20 w-9 h-9 rounded-full flex items-center justify-center transition shadow-lg font-bold text-xs">
+                    ⏸
+                </button>
             </div>
-            <button id="closeLeaderboardBtn" class="text-cyan-300 hover:text-white text-2xl font-black px-2">&times;</button>
-          </div>
-          
-          <div id="leaderboardList" class="space-y-2 mb-5 max-h-60 overflow-y-auto pr-1"></div>
-
-          <button id="closeLeaderboardBtn2" class="w-full py-3 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-sm tracking-wider uppercase">
-            BACK TO GAME
-          </button>
         </div>
-      </div>
+
+        <!-- Start Screen Overlay -->
+        <div id="start-screen" class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px] flex flex-col items-center justify-between py-7 px-8 z-20">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between w-full max-w-5xl">
+                <div class="bg-slate-950/60 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-widest uppercase text-cyan-200 flex items-center gap-2 shadow-md">
+                    <span>🌊 16:9 WIDESCREEN OCEAN ARCADE</span>
+                </div>
+                <button id="start-sound-btn" class="bg-slate-950/60 hover:bg-slate-900/80 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-widest uppercase text-white transition flex items-center gap-2 shadow-md">
+                    <span id="start-sound-icon">🔊</span> <span id="start-sound-label">SOUND: ON</span>
+                </button>
+            </div>
+
+            <!-- Center Title Banner (Positioned cleanly above the swimming character preview) -->
+            <div class="text-center max-w-3xl -mt-12 pointer-events-none">
+                <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[11px] tracking-widest uppercase px-4 py-1 rounded-full mb-2.5 shadow-md animate-float">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 88 8 C 52 19 37 44 43 68 C 31 54 16 47 4 46 C 19 56 32 67 35 77 C 37 82 31 85 21 83 C 33 93 52 94 64 85 C 74 77 73 61 65 49 C 57 36 69 20 88 8 Z" fill="#0F172A"/>
+                    </svg>
+                    <span>16:9 WIDESCREEN OCEAN ARCADE</span>
+                </div>
+                <h1 class="font-arcade text-4xl md:text-6xl font-black text-white tracking-wider uppercase arcade-title-shadow">
+                    WATER SCOOTER: CORAL RUSH
+                </h1>
+                <p class="text-cyan-50 text-xs md:text-sm mt-2 font-bold tracking-wide drop-shadow">
+                    THREAD THE CORAL REEFS • HIT PEARL RINGS FOR COMBOS • COLLECT GOLDEN CRESTS FOR TURBO
+                </p>
+            </div>
+
+            <!-- Bottom Feature Pills, CTA & Controls Hint -->
+            <div class="w-full max-w-3xl flex flex-col items-center gap-3.5">
+                <div class="grid grid-cols-3 gap-3 w-full text-left">
+                    <div class="bg-slate-950/75 backdrop-blur-md border border-white/15 px-3.5 py-2.5 rounded-2xl flex items-center gap-3 shadow-lg">
+                        <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-lg shrink-0">🚀</div>
+                        <div>
+                            <div class="text-white text-xs font-extrabold tracking-wide uppercase">ONE-BUTTON THRUST</div>
+                            <div class="text-cyan-200/80 text-[11px] font-semibold leading-tight mt-0.5">Hold or tap to propel upward</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/75 backdrop-blur-md border border-white/15 px-3.5 py-2.5 rounded-2xl flex items-center gap-3 shadow-lg">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 p-1.5">
+                            <svg class="w-full h-full drop-shadow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="crestGradStart" x1="15%" y1="90%" x2="85%" y2="10%">
+                                        <stop offset="0%" stop-color="#D97706" />
+                                        <stop offset="55%" stop-color="#F59E0B" />
+                                        <stop offset="100%" stop-color="#FDE047" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 88 8 C 52 19 37 44 43 68 C 31 54 16 47 4 46 C 19 56 32 67 35 77 C 37 82 31 85 21 83 C 33 93 52 94 64 85 C 74 77 73 61 65 49 C 57 36 69 20 88 8 Z" fill="url(#crestGradStart)" stroke="#FEF08A" stroke-width="3" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-white text-xs font-extrabold tracking-wide uppercase">TURBO CHARGE</div>
+                            <div class="text-cyan-200/80 text-[11px] font-semibold leading-tight mt-0.5">Collect 5 Crests to smash corals</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/75 backdrop-blur-md border border-white/15 px-3.5 py-2.5 rounded-2xl flex items-center gap-3 shadow-lg">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-lg shrink-0">💍</div>
+                        <div>
+                            <div class="text-white text-xs font-extrabold tracking-wide uppercase">PEARL RINGS</div>
+                            <div class="text-cyan-200/80 text-[11px] font-semibold leading-tight mt-0.5">Center pass for x2, x3, x5 Combo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="play-btn" class="btn-arcade font-arcade bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black text-base md:text-lg tracking-wider uppercase px-10 py-3.5 rounded-2xl transition transform hover:scale-105 flex items-center gap-3 border-2 border-yellow-200">
+                    <span>DIVE IN (SPACE / CLICK)</span>
+                </button>
+
+                <div class="text-[11px] font-extrabold tracking-widest uppercase text-cyan-100/90 bg-slate-950/55 px-4 py-1 rounded-full border border-white/10">
+                    PRESS [SPACE] OR [LEFT CLICK] TO PROPEL UPWARD • RELEASE TO GLIDE DOWN
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-screen" class="absolute inset-0 bg-slate-950/75 backdrop-blur-md flex flex-col items-center justify-center z-20 hidden">
+            <div class="bg-slate-900/95 border border-white/20 p-8 rounded-3xl text-center max-w-sm w-full shadow-2xl">
+                <div class="text-cyan-400 text-xs font-extrabold tracking-widest uppercase mb-1">GAME PAUSED</div>
+                <h2 class="font-arcade text-3xl font-black text-white tracking-wider uppercase mb-2">CATCH YOUR BREATH</h2>
+                <p class="text-cyan-200/80 text-xs font-semibold mb-6">Ready to dive back into the coral reef?</p>
+                <button id="resume-btn" class="font-arcade w-full bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-black tracking-wider uppercase py-3.5 rounded-xl shadow-lg hover:brightness-110 transition">
+                    RESUME (P / SPACE)
+                </button>
+            </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameover-screen" class="absolute inset-0 bg-slate-950/75 backdrop-blur-md flex flex-col items-center justify-center z-20 hidden px-4">
+            <div class="bg-slate-900/95 border border-white/20 p-7 rounded-3xl shadow-2xl max-w-md w-full text-center relative overflow-hidden">
+                <div class="inline-block bg-rose-500/20 text-rose-300 border border-rose-400/30 px-4 py-1 rounded-full text-[11px] font-extrabold tracking-widest uppercase mb-1.5">
+                    CORAL REEF COLLISION
+                </div>
+                <h2 class="font-arcade text-4xl font-black text-white tracking-wider uppercase mb-5 arcade-title-shadow">
+                    WIPEOUT!
+                </h2>
+
+                <!-- Medal & Score Card with Custom Golden Crest Rank Emblem -->
+                <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 mb-4 flex items-center justify-around">
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400 mb-1.5">CREST RANK</span>
+                        <div id="medal-badge" class="w-16 h-16 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center p-2.5 shadow-inner">
+                            <svg class="w-full h-full drop-shadow-md" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="medalCrestGrad" x1="15%" y1="90%" x2="85%" y2="10%">
+                                        <stop id="medal-stop-1" offset="0%" stop-color="#D97706" />
+                                        <stop id="medal-stop-2" offset="55%" stop-color="#F59E0B" />
+                                        <stop id="medal-stop-3" offset="100%" stop-color="#FDE047" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 88 8 C 52 19 37 44 43 68 C 31 54 16 47 4 46 C 19 56 32 67 35 77 C 37 82 31 85 21 83 C 33 93 52 94 64 85 C 74 77 73 61 65 49 C 57 36 69 20 88 8 Z" fill="url(#medalCrestGrad)" stroke="#FEF08A" stroke-width="3.5" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span id="medal-name" class="font-arcade text-xs font-black tracking-wider uppercase text-amber-300 mt-1.5">GOLD CREST</span>
+                    </div>
+                    <div class="h-16 w-px bg-slate-700"></div>
+                    <div class="flex flex-col gap-3 text-right">
+                        <div>
+                            <div class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400">FINAL SCORE</div>
+                            <div id="go-score" class="font-arcade text-3xl font-black text-cyan-400 leading-none tabular-nums mt-0.5">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400">BEST SCORE</div>
+                            <div id="go-best" class="font-arcade text-2xl font-black text-amber-400 leading-none tabular-nums mt-0.5">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pill-Shaped Stat Badges (Includes Golden Crests Collected) -->
+                <div class="grid grid-cols-3 gap-2 mb-6 text-xs">
+                    <div class="bg-slate-800/70 rounded-full py-2 px-3 border border-slate-700/70 flex items-center justify-between">
+                        <span class="text-amber-300 text-[10px] font-extrabold tracking-wider uppercase flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 88 8 C 52 19 37 44 43 68 C 31 54 16 47 4 46 C 19 56 32 67 35 77 C 37 82 31 85 21 83 C 33 93 52 94 64 85 C 74 77 73 61 65 49 C 57 36 69 20 88 8 Z" fill="#F59E0B" stroke="#FEF08A" stroke-width="3"/>
+                            </svg>
+                            CRESTS
+                        </span>
+                        <span id="go-crests" class="font-arcade text-amber-300 font-black tabular-nums">0</span>
+                    </div>
+                    <div class="bg-slate-800/70 rounded-full py-2 px-3 border border-slate-700/70 flex items-center justify-between">
+                        <span class="text-slate-400 text-[10px] font-extrabold tracking-wider uppercase">RINGS</span>
+                        <span id="go-rings" class="font-arcade text-cyan-300 font-black tabular-nums">0</span>
+                    </div>
+                    <div class="bg-slate-800/70 rounded-full py-2 px-3 border border-slate-700/70 flex items-center justify-between">
+                        <span class="text-slate-400 text-[10px] font-extrabold tracking-wider uppercase">COMBO</span>
+                        <span id="go-combo" class="font-arcade text-amber-300 font-black tabular-nums">x1</span>
+                    </div>
+                </div>
+
+                <button id="restart-btn" class="btn-arcade font-arcade w-full bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-base tracking-wider uppercase py-3.5 rounded-2xl transition transform hover:scale-[1.02] flex items-center justify-center gap-2 border-2 border-yellow-200">
+                    <span>PLAY AGAIN (SPACE / CLICK)</span>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Bottom One-Button Kiosk Control Bar -->
-    <footer class="relative z-10 flex items-center justify-between gap-3 pt-1">
-      <div class="hidden sm:flex items-center space-x-2 text-cyan-300 text-xs font-semibold">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span>Lobby Kiosk Ready &bull; One-Button Control</span>
-      </div>
+    <script>
+        // ==========================================
+        // 1. CORE SETUP & CONSTANTS (FIXED 1280x720)
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1280;
+        const H = 720;
 
-      <!-- Giant Kiosk Touch / Hold Button -->
-      <button id="bigArcadeButton" class="flex-1 sm:max-w-lg mx-auto h-12 sm:h-14 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400 hover:from-orange-400 hover:to-yellow-300 active:scale-[0.98] transition-all duration-75 shadow-lg border-2 border-white flex items-center justify-center space-x-2 text-blue-950 font-black tracking-wider uppercase text-sm sm:text-base">
-        <span class="text-xl">🤿</span>
-        <span>PRESS / HOLD TO BOOST UP (SPACE / TOUCH)</span>
-      </button>
+        // Clean play area boundaries (Top water surface & Bottom sandy seabed)
+        const SURFACE_Y = 54;
+        const SEABED_Y = 668;
 
-      <div class="hidden sm:block text-right text-xs text-cyan-400 font-semibold">
-        Vinpearl Resort &amp; Spa Nha Trang Bay
-      </div>
-    </footer>
-  </div>
+        let gameState = 'START'; // START, PLAYING, PAUSED, GAMEOVER
+        let frameCount = 0;
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('water_scooter_coral_rush_best') || '0', 10);
+        let combo = 1;
+        let maxCombo = 1;
+        let pearlRingsCollected = 0;
+        let crestsCollectedTotal = 0;
+        let turboCharge = 0; // 0 to 5
+        const MAX_TURBO = 5;
+        let turboTimer = 0; // Frames remaining in Turbo Dash
+        let screenShake = 0;
 
-  <!-- Game Engine, Custom Coral Reef Renderer & Web Audio Synthesizer -->
-  <script>
-    // --- Web Audio API: Tropical Calypso Marimba & Ocean Sound Effects ---
-    class AudioManager {
-      constructor() {
-        this.ctx = null;
-        this.bgmPlaying = false;
-        this.bgmTimer = null;
-        this.currentStep = 0;
-        this.soundEnabled = true;
+        document.getElementById('hud-best').textContent = highScore;
 
-        this.melodyNotes = [
-          523.25, 659.25, 783.99, 880.00, 1046.50,
-          783.99, 659.25, 880.00, 1046.50, 1174.66,
-          880.00, 783.99, 659.25, 523.25, 587.33,
-          659.25, 783.99, 523.25, 659.25, 783.99
-        ];
+        // ==========================================
+        // 2. CHEERFUL TROPICAL WEB AUDIO SYNTHESIZER
+        // ==========================================
+        let audioCtx = null;
+        let soundEnabled = true;
+        let musicScheduler = null;
+        let musicStep = 0;
 
-        this.bassNotes = [
-          130.81, 196.00, 164.81, 196.00,
-          174.61, 220.00, 196.00, 246.94
-        ];
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            try {
-              this.ctx = new AudioCtx();
-            } catch (e) {
-              console.warn("Audio init err:", e);
-              this.soundEnabled = false;
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
             }
-          } else {
-            this.soundEnabled = false;
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(e => console.warn(e));
-        }
-      }
-
-      playMarimbaNote(freq, time, duration = 0.22, volume = 0.065) {
-        if (!this.soundEnabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, time);
-
-        gain.gain.setValueAtTime(volume, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(time);
-        osc.stop(time + duration + 0.02);
-      }
-
-      playBassNote(freq, time, duration = 0.3) {
-        if (!this.soundEnabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, time);
-
-        gain.gain.setValueAtTime(0.055, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(time);
-        osc.stop(time + duration);
-      }
-
-      startBGM() {
-        if (this.bgmPlaying || !this.soundEnabled) return;
-        this.init();
-        this.bgmPlaying = true;
-        this.currentStep = 0;
-
-        const tempoMs = 210;
-        this.bgmTimer = setInterval(() => {
-          if (!this.bgmPlaying || !this.soundEnabled) return;
-          const now = this.ctx.currentTime;
-          const melodyFreq = this.melodyNotes[this.currentStep % this.melodyNotes.length];
-          this.playMarimbaNote(melodyFreq, now, 0.24, 0.06);
-
-          if (this.currentStep % 2 === 0) {
-            const bassFreq = this.bassNotes[(Math.floor(this.currentStep / 2)) % this.bassNotes.length];
-            this.playBassNote(bassFreq, now, 0.32);
-          }
-          this.currentStep++;
-        }, tempoMs);
-      }
-
-      stopBGM() {
-        this.bgmPlaying = false;
-        if (this.bgmTimer) {
-          clearInterval(this.bgmTimer);
-          this.bgmTimer = null;
-        }
-      }
-
-      toggleAudio() {
-        this.init();
-        this.soundEnabled = !this.soundEnabled;
-        if (this.soundEnabled) {
-          this.startBGM();
-        } else {
-          this.stopBGM();
-        }
-        return this.soundEnabled;
-      }
-
-      playBoost() {
-        if (!this.soundEnabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
-
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.008, now + 0.11);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.12);
-      }
-
-      playPearl(isGolden = false) {
-        if (!this.soundEnabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-
-        const base = isGolden ? 1046.50 : 880;
-        osc.frequency.setValueAtTime(base, now);
-        osc.frequency.setValueAtTime(base * 1.5, now + 0.08);
-
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.008, now + 0.28);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      }
-
-      playHit() {
-        if (!this.soundEnabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
-
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.26);
-      }
-    }
-
-    const audio = new AudioManager();
-
-    // --- DOM References ---
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const hud = document.getElementById('hud');
-    const scoreDisplay = document.getElementById('scoreDisplay');
-    const highScoreDisplay = document.getElementById('highScoreDisplay');
-    const comboBadge = document.getElementById('comboBadge');
-    const comboDisplay = document.getElementById('comboDisplay');
-    const startOverlay = document.getElementById('startOverlay');
-    const gameOverOverlay = document.getElementById('gameOverOverlay');
-    const finalScore = document.getElementById('finalScore');
-    const finalPearls = document.getElementById('finalPearls');
-    const finalCombo = document.getElementById('finalCombo');
-    const newRecordBadge = document.getElementById('newRecordBadge');
-    const retryBtn = document.getElementById('retryBtn');
-    const tapToStartBtn = document.getElementById('tapToStartBtn');
-    const bigArcadeButton = document.getElementById('bigArcadeButton');
-    const autoResetTimerEl = document.getElementById('autoResetTimer');
-
-    const bgmToggleBtn = document.getElementById('bgmToggleBtn');
-    const bgmIcon = document.getElementById('bgmIcon');
-    const bgmLabel = document.getElementById('bgmLabel');
-    const fullscreenBtn = document.getElementById('fullscreenBtn');
-
-    const leaderboardBtn = document.getElementById('leaderboardBtn');
-    const leaderboardModal = document.getElementById('leaderboardModal');
-    const leaderboardList = document.getElementById('leaderboardList');
-    const attractLeaderboardList = document.getElementById('attractLeaderboardList');
-    const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
-    const closeLeaderboardBtn2 = document.getElementById('closeLeaderboardBtn2');
-
-    let width = 0;
-    let height = 0;
-    let autoResetCountdown = null;
-    let autoResetSeconds = 15;
-
-    // Resort Lobby Leaderboard Data (English)
-    let topScores = [];
-    try {
-      // Cố gắng lấy dữ liệu điểm số. Sẽ báo lỗi nếu Chrome chặn local file.
-      const saved = localStorage.getItem('vinpearl_coral_lb_en');
-      if (saved) topScores = JSON.parse(saved);
-    } catch (e) {
-      console.warn("Trình duyệt chặn localStorage khi chạy file offline.");
-    }
-
-    // Nếu không có dữ liệu (hoặc bị chặn), dùng dữ liệu mẫu
-    if (topScores.length === 0) {
-      topScores = [
-        { name: "Villa 18 VIP Guest", score: 640 },
-        { name: "Liam & Sophia (AUS)", score: 520 },
-        { name: "Minh Quan Family", score: 410 },
-        { name: "Ocean Diver #07", score: 330 },
-        { name: "Hon Tre Explorer", score: 250 }
-      ];
-    }
-
-    function saveScores() {
-      try {
-        localStorage.setItem('vinpearl_coral_lb_en', JSON.stringify(topScores));
-      } catch (e) {
-        console.warn("Không thể lưu bảng xếp hạng ở chế độ offline.");
-      }
-    }
-
-    function updateLeaderboardUI() {
-      const html = topScores.map((item, idx) => `
-        <div class="flex items-center justify-between p-2 rounded-xl ${idx === 0 ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-cyan-950/60'}">
-          <div class="flex items-center space-x-2.5">
-            <span class="w-6 h-6 flex items-center justify-center rounded-lg text-xs font-black ${idx === 0 ? 'bg-amber-400 text-blue-950' : 'bg-cyan-800 text-cyan-200'}">
-              ${idx + 1}
-            </span>
-            <span class="text-xs sm:text-sm font-bold text-cyan-100 truncate max-w-[140px]">${item.name}</span>
-          </div>
-          <span class="font-extrabold text-amber-300 text-xs sm:text-sm">${item.score} <span class="text-[10px] font-normal text-cyan-300">PTS</span></span>
-        </div>
-      `).join('');
-      leaderboardList.innerHTML = html;
-      if (attractLeaderboardList) attractLeaderboardList.innerHTML = html;
-    }
-    updateLeaderboardUI();
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      // CỐ TỐI ƯU CHO MI BOX: Khóa tỷ lệ pixel lại để GPU không bị quá tải trên TV 4K
-      const dpr = Math.min(window.devicePixelRatio, 1.25);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-
-    // --- Game State & Metrics ---
-    const STATE = { IDLE: 'IDLE', PLAYING: 'PLAYING', GAMEOVER: 'GAMEOVER' };
-    let gameState = STATE.IDLE;
-    let score = 0;
-    let pearlsCollected = 0;
-    let combo = 1;
-    let maxComboReached = 1;
-    let comboTimer = 0;
-    let highScore = topScores[0] ? topScores[0].score : 0;
-    highScoreDisplay.textContent = highScore;
-
-    // One-Button Press / Hold state
-    let isHoldingBoost = false;
-    let boostSoundCooldown = 0;
-
-    // --- Helper cho TV đời cũ (Như Mi Box) không hỗ trợ hàm vẽ tròn góc ctx.roundRect ---
-    function drawRoundRect(ctx, x, y, width, height, radius) {
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.lineTo(x + width - radius, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-      ctx.lineTo(x + width, y + height - radius);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-      ctx.lineTo(x + radius, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-      ctx.lineTo(x, y + radius);
-      ctx.quadraticCurveTo(x, y, x + radius, y);
-      ctx.closePath();
-    }
-
-    // Background Fish
-    const backgroundFish = [];
-    for (let i = 0; i < 10; i++) {
-      backgroundFish.push({
-        x: Math.random() * 900,
-        y: Math.random() * 400 + 40,
-        speed: Math.random() * 1.1 + 0.5,
-        size: Math.random() * 6 + 6,
-        hue: i % 2 === 0 ? '#ffd166' : '#48cae4',
-        sinOffset: Math.random() * Math.PI * 2
-      });
-    }
-
-    // --- Diver (UPDATED PHYSICS CHO TỐC ĐỘ 5.5) ---
-    const diver = {
-      x: 150,
-      y: 220,
-      radius: 22,
-      velocity: 0,
-      gravity: 0.6,        // Cân bằng lại lực rơi
-      boostPower: -1.2,    // Cân bằng lại lực đẩy
-      jumpImpulse: -9.0,   // Giảm lực nhảy tức thì
-      maxUpSpeed: -10.0,   
-      maxDownSpeed: 10.0,  
-      angle: 0,
-      targetAngle: 0,
-      kickPhase: 0,
-      propellerPhase: 0,
-
-      reset() {
-        this.x = Math.max(130, width * 0.2);
-        this.y = height * 0.46;
-        this.velocity = 0;
-        this.angle = 0;
-        this.targetAngle = 0;
-        this.kickPhase = 0;
-      },
-
-      triggerJump() {
-        this.velocity = Math.max(this.maxUpSpeed, Math.min(this.velocity, 0) + this.jumpImpulse);
-        audio.playBoost();
-        createBubbleBurst(this.x - 32, this.y + 12, 6);
-      },
-
-      update(timeScale) {
-        if (isHoldingBoost) {
-          this.velocity += this.boostPower * timeScale;
-          if (this.velocity < this.maxUpSpeed) this.velocity = this.maxUpSpeed;
-          this.kickPhase += 0.36 * timeScale;
-          this.propellerPhase += 0.85 * timeScale;
-
-          if (boostSoundCooldown <= 0) {
-            boostSoundCooldown = 14;
-          }
-          if (Math.random() < (0.75 * timeScale)) {
-            bubbles.push(new Bubble(
-              this.x - 24,
-              this.y + 14 + (Math.random() * 6 - 3),
-              Math.random() * 3.8 + 2,
-              -3.5 - Math.random() * 2,
-              (Math.random() - 0.5) * 1.2
-            ));
-          }
-        } else {
-          this.velocity += this.gravity * timeScale;
-          if (this.velocity > this.maxDownSpeed) this.velocity = this.maxDownSpeed;
-          this.kickPhase += 0.16 * timeScale;
-          this.propellerPhase += 0.35 * timeScale;
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
         }
 
-        if (boostSoundCooldown > 0) boostSoundCooldown -= timeScale;
+        // Play a pleasant tropical marimba / synth note
+        function playTone(freq, type, duration, vol = 0.06, delay = 0, slideTo = null) {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const t = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
 
-        this.y += this.velocity * timeScale;
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
+                }
 
-        this.targetAngle = Math.min(Math.PI / 5, Math.max(-Math.PI / 4.5, this.velocity * 0.065));
-        this.angle += (this.targetAngle - this.angle) * (0.18 * timeScale);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
 
-        if (this.y < this.radius + 14) {
-          this.y = this.radius + 14;
-          this.velocity = 0;
-        }
-        if (this.y > height - this.radius - 22) {
-          this.y = height - this.radius - 22;
-          endGame();
-        }
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
 
-        if (Math.random() < (0.25 * timeScale)) {
-          bubbles.push(new Bubble(this.x + 8, this.y - 22, Math.random() * 2.5 + 1.5, -1.2, -1.2));
-        }
-      },
-
-      draw() {
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.rotate(this.angle);
-
-        const kick1 = Math.sin(this.kickPhase) * 8;
-        const kick2 = Math.sin(this.kickPhase + Math.PI) * 8;
-
-        ctx.save();
-        ctx.translate(-22, -2);
-        ctx.rotate((kick2 * Math.PI) / 180);
-        ctx.strokeStyle = '#e09f7d';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-16, -8);
-        ctx.lineTo(-28, -5);
-        ctx.stroke();
-        ctx.fillStyle = '#1e3a4c';
-        ctx.strokeStyle = '#0f202b';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-26, -5);
-        ctx.lineTo(-46, -15);
-        ctx.lineTo(-49, -4);
-        ctx.lineTo(-28, -2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(-18, 3);
-        ctx.rotate((kick1 * Math.PI) / 180);
-        ctx.strokeStyle = '#f3b391';
-        ctx.lineWidth = 7.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-16, -4);
-        ctx.lineTo(-29, 0);
-        ctx.stroke();
-        ctx.fillStyle = '#2b4c63';
-        ctx.strokeStyle = '#102533';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-27, 0);
-        ctx.lineTo(-48, -8);
-        ctx.lineTo(-49, 4);
-        ctx.lineTo(-28, 3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = '#f3b391';
-        ctx.beginPath();
-        ctx.ellipse(-4, -2, 16, 8.5, 0.12, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ff7b1c';
-        ctx.strokeStyle = '#202c39';
-        ctx.lineWidth = 1.4;
-        drawRoundRect(ctx, -22, -9, 15, 14, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = '#1d70b8';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(-21, -4);
-        ctx.lineTo(-10, -1);
-        ctx.moveTo(-14, -8);
-        ctx.lineTo(-14, 4);
-        ctx.stroke();
-
-        if (isHoldingBoost || gameState === STATE.IDLE) {
-          const jetGrad = ctx.createLinearGradient(-2, 15, -36, 20);
-          jetGrad.addColorStop(0, 'rgba(144, 224, 239, 0.85)');
-          jetGrad.addColorStop(1, 'rgba(144, 224, 239, 0)');
-          ctx.fillStyle = jetGrad;
-          ctx.beginPath();
-          ctx.moveTo(4, 13);
-          ctx.lineTo(-32 - Math.random() * 10, 8);
-          ctx.lineTo(-32 - Math.random() * 10, 21);
-          ctx.closePath();
-          ctx.fill();
+                osc.start(t);
+                osc.stop(t + duration + 0.02);
+            } catch (e) {}
         }
 
-        ctx.fillStyle = '#253846';
-        ctx.strokeStyle = '#111c24';
-        ctx.lineWidth = 1.5;
-        drawRoundRect(ctx, 4, 10, 12, 8, 3);
-        ctx.fill();
-        ctx.stroke();
+        // Upbeat, Breezy Island Marimba Loop (F Major -> G Major -> E Minor -> A Minor -> C Major)
+        const melodySequence = [
+            // Bar 1 (C6, G5, E5, G5, A5, G5, E5, D5)
+            { m: 523.25, b: 130.81 }, { m: 392.00, b: null }, { m: 659.25, b: 196.00 }, { m: 523.25, b: null },
+            { m: 587.33, b: 146.83 }, { m: 659.25, b: null }, { m: 783.99, b: 196.00 }, { m: 659.25, b: null },
+            // Bar 2 (F major -> G major sunny uplift)
+            { m: 698.46, b: 174.61 }, { m: 523.25, b: null }, { m: 880.00, b: 220.00 }, { m: 698.46, b: null },
+            { m: 783.99, b: 196.00 }, { m: 587.33, b: null }, { m: 987.77, b: 246.94 }, { m: 783.99, b: null },
+            // Bar 3 (Playful island syncopation)
+            { m: 1046.50, b: 261.63 }, { m: null, b: null }, { m: 783.99, b: 196.00 }, { m: 659.25, b: null },
+            { m: 880.00, b: 220.00 }, { m: 783.99, b: null }, { m: 659.25, b: 164.81 }, { m: 523.25, b: null },
+            // Bar 4 (Turnaround)
+            { m: 587.33, b: 146.83 }, { m: 659.25, b: null }, { m: 698.46, b: 174.61 }, { m: 783.99, b: null },
+            { m: 659.25, b: 196.00 }, { m: 587.33, b: null }, { m: 523.25, b: 130.81 }, { m: null, b: 196.00 }
+        ];
 
-        ctx.save();
-        ctx.translate(18, 9);
-        ctx.rotate(0.08);
-        ctx.fillStyle = '#64dfdf';
-        ctx.strokeStyle = '#1b3a4b';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.ellipse(2, 2, 23, 8.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        const scooterGrad = ctx.createLinearGradient(-18, -8, 22, 6);
-        scooterGrad.addColorStop(0, '#ff6d00');
-        scooterGrad.addColorStop(0.5, '#ff9100');
-        scooterGrad.addColorStop(1, '#ffaa00');
-        ctx.fillStyle = scooterGrad;
-        ctx.beginPath();
-        ctx.ellipse(2, -0.5, 22, 7.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = '#0077b6';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(13, -1);
-        ctx.lineTo(16, -1);
-        ctx.lineTo(19, -3.5);
-        ctx.moveTo(16, -1);
-        ctx.lineTo(19, 1.5);
-        ctx.stroke();
-        ctx.strokeStyle = '#1d2d3a';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(-4, -2, 3.5, Math.PI * 0.8, Math.PI * 1.9);
-        ctx.stroke();
-        ctx.restore();
+        function startCheerfulBGM() {
+            if (musicScheduler) clearInterval(musicScheduler);
+            musicStep = 0;
+            musicScheduler = setInterval(() => {
+                if (gameState !== 'PLAYING' || !soundEnabled) return;
+                ensureAudio();
+                const step = melodySequence[musicStep % melodySequence.length];
+                // Marimba lead note
+                if (step.m) {
+                    playTone(step.m, 'sine', 0.22, 0.045, 0);
+                    playTone(step.m * 2, 'triangle', 0.08, 0.015, 0); // Woody harmonic overtone
+                }
+                // Warm island bass note
+                if (step.b) {
+                    playTone(step.b, 'triangle', 0.32, 0.04, 0);
+                }
+                musicStep++;
+            }, 210); // ~142 BPM eighth notes
+        }
 
-        ctx.strokeStyle = '#f3b391';
-        ctx.lineWidth = 6.5;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(5, -3);
-        ctx.lineTo(10, 6);
-        ctx.lineTo(15, 7);
-        ctx.stroke();
+        function stopBGM() {
+            if (musicScheduler) {
+                clearInterval(musicScheduler);
+                musicScheduler = null;
+            }
+        }
 
-        ctx.save();
-        ctx.translate(12, -14);
-        ctx.fillStyle = '#f7bfa0';
-        ctx.strokeStyle = '#2b2d42';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(4, 4.5, 3.2, 0.1, Math.PI - 0.2);
-        ctx.fill();
-        ctx.fillStyle = '#6f3618';
-        ctx.strokeStyle = '#2b1608';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(-9, 3);
-        ctx.quadraticCurveTo(-14, -3, -11, -7);
-        ctx.lineTo(-14, -10);
-        ctx.lineTo(-7, -11);
-        ctx.lineTo(-8, -15);
-        ctx.lineTo(-1, -13);
-        ctx.lineTo(3, -16);
-        ctx.lineTo(6, -12);
-        ctx.lineTo(11, -12);
-        ctx.lineTo(8, -7);
-        ctx.quadraticCurveTo(2, -9, -4, -5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(144, 224, 239, 0.78)';
-        ctx.strokeStyle = '#023e8a';
-        ctx.lineWidth = 2.2;
-        drawRoundRect(ctx, 0, -5, 12, 8.5, 3);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(6.5, -1, 1.9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(7.1, -1.6, 0.7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#0096c7';
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(2, 6);
-        ctx.quadraticCurveTo(-4, 6, -4, -3);
-        ctx.lineTo(-6, -15);
-        ctx.stroke();
-        ctx.strokeStyle = '#ff7b00';
-        ctx.lineWidth = 3.6;
-        ctx.beginPath();
-        ctx.moveTo(-5.5, -12);
-        ctx.lineTo(-6.2, -16.5);
-        ctx.stroke();
+        // Sound Effects
+        function sfxScooterBoost() {
+            ensureAudio();
+            // Electric scooter propeller hum + bubble pop
+            playTone(190, 'sine', 0.16, 0.06, 0, 460);
+            playTone(320, 'triangle', 0.12, 0.04, 0.03, 620);
+        }
 
-        ctx.restore();
-        ctx.restore();
-      }
-    };
+        function sfxPassGate(currentCombo) {
+            ensureAudio();
+            const base = 523.25 * Math.pow(1.06, Math.min(currentCombo, 10));
+            playTone(base, 'sine', 0.15, 0.055, 0);
+            playTone(base * 1.25, 'sine', 0.22, 0.06, 0.07);
+        }
 
-    const CORAL_THEMES = [
-      { main: '#ff4d6d', dark: '#a4133c', light: '#ff8fa3', tip: '#fff0f3', sec: '#ff9e00' },
-      { main: '#ff7b00', dark: '#9d4edd', light: '#ffb703', tip: '#ffffff', sec: '#ff006e' },
-      { main: '#9d4edd', dark: '#3c096c', light: '#e0aaff', tip: '#72efdd', sec: '#f72585' },
-      { main: '#00b4d8', dark: '#03045e', light: '#90e0ef', tip: '#ffd166', sec: '#ff5d8f' }
-    ];
+        function sfxPerfectRing() {
+            ensureAudio();
+            playTone(587.33, 'sine', 0.12, 0.06, 0);
+            playTone(880.00, 'sine', 0.14, 0.06, 0.06);
+            playTone(1174.66, 'triangle', 0.28, 0.07, 0.12);
+        }
 
-    class CoralReefObstacle {
-      constructor(x) {
-        this.x = x;
-        this.width = 76;
-        this.gap = Math.max(158, height * 0.41);
-        this.passed = false;
+        function sfxCrestPickup() {
+            ensureAudio();
+            playTone(783.99, 'sine', 0.1, 0.06, 0);
+            playTone(1046.50, 'sine', 0.22, 0.07, 0.06);
+        }
 
-        const minTop = 58;
-        const maxTop = height - this.gap - 82;
-        this.topHeight = Math.floor(Math.random() * (maxTop - minTop)) + minTop;
-        this.bottomY = this.topHeight + this.gap;
-        this.bottomHeight = height - this.bottomY;
+        function sfxTurboStart() {
+            ensureAudio();
+            playTone(261.63, 'sawtooth', 0.35, 0.05, 0, 1046.50);
+            playTone(523.25, 'triangle', 0.4, 0.07, 0.1, 1318.51);
+        }
 
-        this.topTheme = CORAL_THEMES[Math.floor(Math.random() * CORAL_THEMES.length)];
-        this.bottomTheme = CORAL_THEMES[Math.floor(Math.random() * CORAL_THEMES.length)];
-        this.swaySeed = Math.random() * Math.PI * 2;
+        function sfxCrash() {
+            ensureAudio();
+            playTone(160, 'sawtooth', 0.38, 0.09, 0, 42);
+            playTone(95, 'square', 0.3, 0.06, 0.05, 35);
+        }
 
-        this.topBranches = this.generateBranches(this.topHeight, true);
-        this.bottomBranches = this.generateBranches(this.bottomHeight, false);
+        function sfxShieldBreak() {
+            ensureAudio();
+            playTone(600, 'sine', 0.25, 0.08, 0, 180);
+            playTone(900, 'triangle', 0.18, 0.05, 0.04, 300);
+        }
 
-        const isGolden = Math.random() < 0.28;
-        this.pearl = {
-          x: this.x + this.width / 2,
-          y: this.topHeight + this.gap / 2 + (Math.random() * 36 - 18),
-          radius: isGolden ? 14 : 11.5,
-          isGolden: isGolden,
-          collected: false,
-          glow: Math.random() * Math.PI
+        // ==========================================
+        // 3. DETAILED CHARACTER: BOY ON WATER SCOOTER
+        // (Matches the user's reference image closely)
+        // ==========================================
+        const player = {
+            x: 250,
+            y: H / 2,
+            vy: 0,
+            gravity: 0.34,
+            boostLift: -7.6,
+            angle: 0,
+            finPhase: 0,
+            propellerPhase: 0,
+            boostGlow: 0,
+            hasShield: false,
+            invulnerableTimer: 0,
+            // Forgiving collision capsule around the boy & scooter
+            hitboxWidth: 108,
+            hitboxHeight: 50,
+
+            reset() {
+                this.x = 250;
+                this.y = H / 2;
+                this.vy = 0;
+                this.angle = 0;
+                this.finPhase = 0;
+                this.propellerPhase = 0;
+                this.boostGlow = 0;
+                this.hasShield = false;
+                this.invulnerableTimer = 0;
+                updateHUDShield();
+            },
+
+            flap() {
+                this.vy = this.boostLift;
+                this.boostGlow = 1.0;
+                sfxScooterBoost();
+
+                // Spawn crisp white thruster micro-bubbles from the scooter's bottom propeller
+                for (let i = 0; i < 9; i++) {
+                    spawnParticle(
+                        this.x + 15,
+                        this.y + 24,
+                        -Math.random() * 5.5 - 2.5,
+                        (Math.random() - 0.5) * 3.2,
+                        Math.random() * 5.5 + 2.5,
+                        '#ffffff',
+                        0.9
+                    );
+                }
+            },
+
+            update() {
+                if (turboTimer > 0) {
+                    // During Turbo Dash: smooth buoyancy towards vertical center or gentle control
+                    this.vy *= 0.88;
+                    this.vy += this.gravity * 0.45;
+                } else {
+                    this.vy += this.gravity;
+                }
+
+                // Cap terminal velocity for comfortable 1-button control
+                if (this.vy > 8.5) this.vy = 8.5;
+                this.y += this.vy;
+
+                // Smooth pitch rotation following velocity
+                const targetAngle = Math.max(-0.38, Math.min(0.42, this.vy * 0.052));
+                this.angle += (targetAngle - this.angle) * 0.22;
+
+                // Dynamic fin kick & propeller rotation speed
+                const speedFactor = (this.boostGlow > 0.2 || turboTimer > 0) ? 0.42 : 0.18;
+                this.finPhase += speedFactor;
+                this.propellerPhase += 0.65;
+                if (this.boostGlow > 0) this.boostGlow = Math.max(0, this.boostGlow - 0.05);
+                if (this.invulnerableTimer > 0) this.invulnerableTimer--;
+
+                // Continuous subtle propeller bubble stream
+                if (frameCount % 3 === 0) {
+                    spawnParticle(
+                        this.x + 18,
+                        this.y + 24,
+                        -3.2 - (turboTimer > 0 ? 4 : 0),
+                        (Math.random() - 0.5) * 1.2,
+                        Math.random() * 3.2 + 1.5,
+                        turboTimer > 0 ? '#fde047' : '#e0f2fe',
+                        0.75
+                    );
+                }
+
+                // Keep below water surface
+                if (this.y < SURFACE_Y + 28) {
+                    this.y = SURFACE_Y + 28;
+                    this.vy = 0.5;
+                }
+
+                // Seabed collision
+                if (this.y > SEABED_Y - 26) {
+                    this.y = SEABED_Y - 26;
+                    if (turboTimer > 0) {
+                        this.vy = -5.5;
+                    } else if (this.hasShield) {
+                        this.hasShield = false;
+                        this.invulnerableTimer = 60;
+                        this.vy = -6.5;
+                        sfxShieldBreak();
+                        updateHUDShield();
+                    } else {
+                        triggerGameOver();
+                    }
+                }
+            },
+
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+
+                // Blink effect if invulnerable after shield break
+                if (this.invulnerableTimer > 0 && Math.floor(this.invulnerableTimer / 4) % 2 === 1) {
+                    ctx.globalAlpha = 0.45;
+                }
+
+                // Note: In our side-scrolling game (moving left to right), the boy faces RIGHT (+X),
+                // holding the orange scooter in front (+X) while his legs/fins trail behind (-X).
+                ctx.rotate(this.angle);
+
+                const kick1 = Math.sin(this.finPhase) * 9;
+                const kick2 = Math.sin(this.finPhase + Math.PI) * 9;
+
+                // --- 1. BACK LEG & DIVING FIN (Dark Slate/Blue) ---
+                ctx.save();
+                ctx.translate(-34, -4 + kick2 * 0.35);
+                ctx.rotate((-0.18 + kick2 * 0.03));
+                // Calf/Leg
+                ctx.fillStyle = '#e09f70';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(-28, -6, 30, 11, 5);
+                ctx.fill();
+                ctx.stroke();
+                // Diving Fin (Flipper)
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.moveTo(-24, -5);
+                ctx.lineTo(-56, -16);
+                ctx.lineTo(-60, -4);
+                ctx.lineTo(-52, 6);
+                ctx.lineTo(-24, 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                // Fin ridges
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-28, -1); ctx.lineTo(-54, -9);
+                ctx.moveTo(-28, 2); ctx.lineTo(-51, 1);
+                ctx.stroke();
+                ctx.restore();
+
+                // --- 2. FRONT LEG & DIVING FIN ---
+                ctx.save();
+                ctx.translate(-30, 5 + kick1 * 0.35);
+                ctx.rotate((0.08 + kick1 * 0.03));
+                // Thigh & Calf
+                ctx.fillStyle = '#f3b386';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(-30, -6, 32, 12, 6);
+                ctx.fill();
+                ctx.stroke();
+                // Diving Fin
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.moveTo(-26, -5);
+                ctx.lineTo(-58, -14);
+                ctx.lineTo(-63, -1);
+                ctx.lineTo(-54, 9);
+                ctx.lineTo(-26, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-30, -1); ctx.lineTo(-56, -7);
+                ctx.moveTo(-30, 2); ctx.lineTo(-53, 4);
+                ctx.stroke();
+                ctx.restore();
+
+                // --- 3. SWIM TRUNKS (Bright Orange with Blue Stripes) ---
+                ctx.fillStyle = '#f97316';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.roundRect(-34, -9, 26, 18, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                // Blue waistband & geometric stripe on trunks (matching reference)
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(-14, -8, 4, 16);
+                ctx.beginPath();
+                ctx.moveTo(-32, 0);
+                ctx.lineTo(-16, -5);
+                ctx.lineTo(-16, -1);
+                ctx.lineTo(-32, 4);
+                ctx.closePath();
+                ctx.fill();
+
+                // --- 4. TORSO / BACK (Tan Skin) ---
+                ctx.fillStyle = '#f7be93';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(-12, -10);
+                ctx.quadraticCurveTo(6, -14, 18, -6);
+                ctx.lineTo(16, 9);
+                ctx.quadraticCurveTo(2, 10, -12, 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // --- 5. ELECTRIC WATER SCOOTER (Bright Orange Board + Cyan Rim + Thruster) ---
+                ctx.save();
+                ctx.translate(34, 15);
+
+                // Underneath black/grey thruster housing & spinning propeller
+                ctx.fillStyle = '#334155';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-14, 4, 22, 12, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Thruster jet glow when boosting or in Turbo Mode
+                if (this.boostGlow > 0.05 || turboTimer > 0) {
+                    const jetLen = turboTimer > 0 ? 48 : 28 * this.boostGlow;
+                    const grad = ctx.createLinearGradient(-14, 10, -14 - jetLen, 10);
+                    grad.addColorStop(0, turboTimer > 0 ? 'rgba(250, 204, 21, 0.95)' : 'rgba(56, 189, 248, 0.9)');
+                    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(-14, 5);
+                    ctx.lineTo(-14 - jetLen, 1);
+                    ctx.lineTo(-14 - jetLen, 19);
+                    ctx.lineTo(-14, 15);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Cyan bottom bumper rim of the scooter
+                ctx.fillStyle = '#67e8f9';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.ellipse(2, 2, 34, 10, 0.05, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Main Orange Scooter Body
+                const scooterGrad = ctx.createLinearGradient(-30, -10, 35, 6);
+                scooterGrad.addColorStop(0, '#ea580c');
+                scooterGrad.addColorStop(0.5, '#f97316');
+                scooterGrad.addColorStop(1, '#fb923c');
+                ctx.fillStyle = scooterGrad;
+                ctx.beginPath();
+                ctx.ellipse(2, -2, 34, 10, 0.05, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Blue Y-shaped emblem on front nose of scooter (matching reference)
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(22, -2); ctx.lineTo(17, -2);
+                ctx.moveTo(17, -2); ctx.lineTo(13, -5);
+                ctx.moveTo(17, -2); ctx.lineTo(13, 1);
+                ctx.stroke();
+
+                // Left & Right Dark Grey Handles
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(-8, -7, 10, 5, 2);
+                ctx.roundRect(-2, -1, 10, 5, 2);
+                ctx.fill();
+                ctx.restore();
+
+                // --- 6. FRONT ARM HOLDING SCOOTER HANDLE ---
+                ctx.fillStyle = '#f7be93';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.3;
+                ctx.beginPath();
+                ctx.moveTo(10, -1);
+                ctx.quadraticCurveTo(18, 12, 30, 14);
+                ctx.lineTo(34, 9);
+                ctx.quadraticCurveTo(23, 6, 16, -5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // --- 7. HEAD, SPIKY BROWN HAIR, DIVING MASK & SNORKEL ---
+                ctx.save();
+                ctx.translate(18, -16);
+
+                // Head base
+                ctx.fillStyle = '#f7be93';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cheerful Smile
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(5, 6, 4.5, 0.1, Math.PI - 0.2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Spiky Brown Hair (matching reference)
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath();
+                ctx.moveTo(-13, -3);
+                ctx.lineTo(-18, -11);
+                ctx.lineTo(-10, -12);
+                ctx.lineTo(-13, -20);
+                ctx.lineTo(-3, -15);
+                ctx.lineTo(2, -22);
+                ctx.lineTo(8, -14);
+                ctx.lineTo(16, -17);
+                ctx.lineTo(12, -8);
+                ctx.quadraticCurveTo(2, -12, -13, -3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Diving Goggles / Mask (Cyan frame + Aqua glass lens + Eyes)
+                ctx.fillStyle = '#bae6fd';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                ctx.roundRect(-2, -7, 17, 11, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // Bright eyes inside mask
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(6, -1.5, 2.1, 0, Math.PI * 2);
+                ctx.arc(12, -1.5, 2.0, 0, Math.PI * 2);
+                ctx.fill();
+                // Eye shine
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(6.7, -2.2, 0.8, 0, Math.PI * 2);
+                ctx.arc(12.7, -2.2, 0.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Blue Snorkel Tube with Orange Top Tip (matching reference)
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(2, 8);
+                ctx.quadraticCurveTo(-5, 8, -4, -18);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3.6;
+                ctx.beginPath();
+                ctx.moveTo(2, 8);
+                ctx.quadraticCurveTo(-5, 8, -4, -18);
+                ctx.stroke();
+
+                // Orange tip of snorkel
+                ctx.fillStyle = '#f97316';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(-6.5, -23, 5, 6, 1.5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.restore();
+
+                // --- 8. BUBBLE SHIELD OR TURBO AURA ---
+                if (this.hasShield) {
+                    ctx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(2, 2, 68, 36, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                if (turboTimer > 0) {
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.95)';
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.ellipse(4, 2, 74, 40, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
         };
-      }
 
-      generateBranches(totalH, isTop) {
-        const branches = [];
-        const num = Math.max(3, Math.floor(totalH / 34));
-        for (let i = 0; i < num; i++) {
-          const frac = (i + 0.5) / num;
-          branches.push({
-            frac: frac,
-            side: i % 2 === 0 ? -1 : 1,
-            reach: 16 + (i % 3) * 6,
-            thickness: 9 - frac * 3,
-            subFork: (i % 2 === 0)
-          });
+        // ==========================================
+        // 4. OBSTACLES (VIBRANT CORAL REEF PILLARS)
+        // ==========================================
+        let obstacles = [];
+        let collectibles = [];
+        let particles = [];
+        let floatingTexts = [];
+        let spawnCounter = 0;
+
+        const CORAL_THEMES = [
+            { name: 'staghorn', main: '#f43f5e', light: '#fda4af', dark: '#be123c' }, // Vibrant Coral Pink
+            { name: 'tube',     main: '#f97316', light: '#fdba74', dark: '#c2410c' }, // Reef Orange
+            { name: 'reef_purple', main: '#a855f7', light: '#d8b4fe', dark: '#7e22ce' } // Sea Anemone Purple
+        ];
+
+        class CoralGate {
+            constructor() {
+                this.x = W + 60;
+                this.width = 88;
+                // Keep gap generous and clean so the player can read the screen effortlessly
+                this.gap = Math.max(195, 235 - Math.floor(score / 12) * 5);
+
+                const minCenter = SURFACE_Y + 90 + this.gap / 2;
+                const maxCenter = SEABED_Y - 90 - this.gap / 2;
+                this.baseCenterY = minCenter + Math.random() * (maxCenter - minCenter);
+                this.centerY = this.baseCenterY;
+
+                // After 10 points, corals gently sway up and down
+                this.isMoving = score >= 10 && Math.random() < 0.5;
+                this.oscPhase = Math.random() * Math.PI * 2;
+                this.oscAmp = this.isMoving ? (24 + Math.min(score, 26)) : 0;
+                this.oscSpeed = 0.028;
+
+                // Golden Pearl Ring in the center of the gap for skill bonus
+                this.hasPearlRing = (score >= 2 && Math.random() < 0.55);
+                this.ringCollected = false;
+
+                this.passed = false;
+                this.smashedTop = false;
+                this.smashedBottom = false;
+                this.theme = CORAL_THEMES[Math.floor(Math.random() * CORAL_THEMES.length)];
+
+                // Decorative coral branch offsets pre-calculated so they don't flicker
+                this.branches = [-22, 0, 22];
+            }
+
+            get topHeight() {
+                return this.centerY - this.gap / 2;
+            }
+
+            get bottomY() {
+                return this.centerY + this.gap / 2;
+            }
+
+            update(scrollSpeed) {
+                this.x -= scrollSpeed;
+                if (this.isMoving) {
+                    this.oscPhase += this.oscSpeed;
+                    this.centerY = this.baseCenterY + Math.sin(this.oscPhase) * this.oscAmp;
+                }
+            }
+
+            draw(ctx) {
+                const topH = this.topHeight;
+                const botY = this.bottomY;
+                const botH = SEABED_Y - botY;
+
+                // --- Draw Top Hanging Coral Reef ---
+                if (!this.smashedTop && topH > SURFACE_Y) {
+                    this.drawCoralColumn(ctx, this.x, SURFACE_Y, this.width, topH - SURFACE_Y, true);
+                }
+
+                // --- Draw Bottom Rising Coral Reef ---
+                if (!this.smashedBottom && botH > 0) {
+                    this.drawCoralColumn(ctx, this.x, botY, this.width, botH, false);
+                }
+
+                // --- Draw Center Golden Pearl Target Ring (Skill Bonus) ---
+                if (this.hasPearlRing && !this.ringCollected) {
+                    const rx = this.x + this.width / 2;
+                    const ry = this.centerY;
+                    ctx.save();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.ellipse(rx, ry, 14, 34, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Glowing pearl at top of ring
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            drawCoralColumn(ctx, x, y, w, h, isTop) {
+                ctx.save();
+
+                // Main living coral body gradient
+                const grad = ctx.createLinearGradient(x, y, x + w, y);
+                grad.addColorStop(0, this.theme.dark);
+                grad.addColorStop(0.5, this.theme.main);
+                grad.addColorStop(1, this.theme.dark);
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+
+                const radius = isTop ? [0, 0, 26, 26] : [26, 26, 0, 0];
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, radius);
+                ctx.fill();
+                ctx.stroke();
+
+                // Organic Coral Branches / Polyps along the tip
+                const tipY = isTop ? (y + h) : y;
+                const dir = isTop ? 1 : -1;
+
+                ctx.fillStyle = this.theme.light;
+                this.branches.forEach((offsetX, idx) => {
+                    const bx = x + w / 2 + offsetX;
+                    const branchLen = idx === 1 ? 18 : 13;
+                    ctx.beginPath();
+                    ctx.ellipse(bx, tipY + dir * (branchLen * 0.35), 9, branchLen, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                // Subtle vertical reef texture pores (clean and high contrast)
+                ctx.fillStyle = this.theme.light;
+                ctx.globalAlpha = 0.35;
+                const steps = Math.max(1, Math.floor(h / 45));
+                for (let i = 0; i < steps; i++) {
+                    const py = isTop ? (y + 22 + i * 42) : (y + h - 28 - i * 42);
+                    ctx.beginPath();
+                    ctx.arc(x + 24, py, 5, 0, Math.PI * 2);
+                    ctx.arc(x + w - 24, py + 12, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
         }
-        return branches;
-      }
 
-      update(speed, timeScale) {
-        this.x -= speed * timeScale;
-        this.pearl.x -= speed * timeScale;
-        this.pearl.glow += 0.09 * timeScale;
-        this.swaySeed += 0.04 * timeScale;
-      }
+        // ==========================================
+        // 5. COLLECTIBLES (GOLDEN SWOOSH CREST & BUBBLE SHIELD)
+        // (Replaces all stars with the exact uploaded Golden Flame/Wing Crest)
+        // ==========================================
+        function drawGoldenSwooshCrest(ctx, scale = 0.48) {
+            ctx.save();
+            ctx.scale(scale, scale);
+            ctx.translate(-50, -50); // Center the 100x100 vector coordinate system
 
-      draw() {
-        this.drawLivingCoral(this.x, 0, this.width, this.topHeight, true, this.topTheme, this.topBranches);
-        this.drawLivingCoral(this.x, this.bottomY, this.width, this.bottomHeight, false, this.bottomTheme, this.bottomBranches);
+            // Soft golden outer glow
+            ctx.shadowColor = 'rgba(245, 158, 11, 0.75)';
+            ctx.shadowBlur = 14;
 
-        if (!this.pearl.collected) {
-          const p = this.pearl;
-          ctx.save();
-          const pulse = Math.sin(p.glow) * 3.5;
+            const grad = ctx.createLinearGradient(15, 90, 85, 10);
+            grad.addColorStop(0, '#d97706');   // Deep golden amber base
+            grad.addColorStop(0.55, '#f59e0b'); // Rich vibrant gold body
+            grad.addColorStop(1, '#fde047');   // Bright sunlit yellow tip
 
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius + 7 + pulse, 0, Math.PI * 2);
-          ctx.fillStyle = p.isGolden ? 'rgba(255, 215, 0, 0.36)' : 'rgba(180, 248, 255, 0.36)';
-          ctx.fill();
-
-          const grad = ctx.createRadialGradient(p.x - 3, p.y - 3, 2, p.x, p.y, p.radius);
-          if (p.isGolden) {
-            grad.addColorStop(0, '#ffffff');
-            grad.addColorStop(0.35, '#fff3b0');
-            grad.addColorStop(0.8, '#ffb703');
-            grad.addColorStop(1, '#fb8500');
-          } else {
-            grad.addColorStop(0, '#ffffff');
-            grad.addColorStop(0.55, '#e0fbfc');
-            grad.addColorStop(1, '#90e0ef');
-          }
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(p.x - 3.5, p.y - 3.5, p.radius * 0.32, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-
-      drawLivingCoral(x, y, w, h, isTop, theme, branches) {
-        if (h <= 10) return;
-        ctx.save();
-        const centerX = x + w / 2;
-        const baseY = isTop ? 0 : y + h;
-        const tipY = isTop ? y + h : y;
-        const dir = isTop ? 1 : -1;
-        const sway = Math.sin(this.swaySeed) * 3.5;
-
-        ctx.strokeStyle = '#06d6a0';
-        ctx.lineWidth = 4.5;
-        ctx.lineCap = 'round';
-        for (let side of [-1, 1]) {
-          ctx.beginPath();
-          const startX = centerX + side * (w * 0.32);
-          ctx.moveTo(startX, baseY);
-          const midY = baseY + dir * (h * 0.45);
-          const endY = baseY + dir * Math.min(h * 0.85, h - 10);
-          ctx.quadraticCurveTo(startX + side * 12 + sway, midY, startX + side * 4 - sway, endY);
-          ctx.stroke();
-        }
-
-        for (let side of [-1, 1]) {
-          const tubeH = Math.min(h * 0.62, h - 14);
-          if (tubeH > 18) {
-            const tx = centerX + side * (w * 0.24);
-            const ty = baseY + dir * tubeH;
-            ctx.strokeStyle = theme.sec;
-            ctx.lineWidth = 13;
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3.2;
+            ctx.lineJoin = 'round';
             ctx.lineCap = 'round';
+
+            // Exact vector geometry matching the uploaded golden swoosh/flame emblem:
+            // - Tall curved main blade sweeping up and to the right (88, 8)
+            // - Smaller sharp wing branching out to the left (4, 46)
+            // - Lower left curved hook at the base (21, 83)
             ctx.beginPath();
-            ctx.moveTo(centerX + side * 8, baseY);
-            ctx.quadraticCurveTo(tx, baseY + dir * (tubeH * 0.5), tx + side * 4 + sway * 0.4, ty);
+            ctx.moveTo(88, 8);
+            ctx.bezierCurveTo(52, 19, 37, 44, 43, 68);
+            ctx.bezierCurveTo(31, 54, 16, 47, 4, 46);
+            ctx.bezierCurveTo(19, 56, 32, 67, 35, 77);
+            ctx.bezierCurveTo(37, 82, 31, 85, 21, 83);
+            ctx.bezierCurveTo(33, 93, 52, 94, 64, 85);
+            ctx.bezierCurveTo(74, 77, 73, 61, 65, 49);
+            ctx.bezierCurveTo(57, 36, 69, 20, 88, 8);
+            ctx.closePath();
+            ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = theme.tip;
+            // Subtle inner glossy highlight along the main sweeping curve
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.ellipse(tx + side * 4 + sway * 0.4, ty, 6.5, 3.2, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        const trunkGrad = ctx.createLinearGradient(x, baseY, x + w, tipY);
-        trunkGrad.addColorStop(0, theme.dark);
-        trunkGrad.addColorStop(0.5, theme.main);
-        trunkGrad.addColorStop(1, theme.light);
-
-        for (let b of branches) {
-          const branchStartY = baseY + dir * (h * b.frac * 0.82);
-          const branchEndY = branchStartY + dir * Math.min(26, h * 0.25);
-          const branchEndX = centerX + b.side * b.reach + sway * b.frac;
-
-          ctx.strokeStyle = trunkGrad;
-          ctx.lineWidth = b.thickness * 1.6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(centerX + b.side * 4, branchStartY);
-          ctx.quadraticCurveTo(
-            centerX + b.side * (b.reach * 0.8),
-            branchStartY + dir * 4,
-            branchEndX,
-            branchEndY
-          );
-          ctx.stroke();
-
-          ctx.fillStyle = theme.tip;
-          ctx.beginPath();
-          ctx.arc(branchEndX, branchEndY, b.thickness * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (b.subFork && h > 95) {
-            const subX = branchEndX + b.side * 7;
-            const subY = branchEndY - dir * 10;
-            ctx.strokeStyle = theme.light;
-            ctx.lineWidth = b.thickness * 1.1;
-            ctx.beginPath();
-            ctx.moveTo((centerX + branchEndX) * 0.5, (branchStartY + branchEndY) * 0.5);
-            ctx.lineTo(subX, subY);
+            ctx.moveTo(76, 17);
+            ctx.quadraticCurveTo(51, 35, 51, 63);
             ctx.stroke();
 
-            ctx.fillStyle = theme.tip;
+            ctx.restore();
+        }
+
+        class Collectible {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.baseY = y;
+                this.type = type; // 'CREST' or 'SHIELD'
+                this.radius = 22;
+                this.phase = Math.random() * Math.PI * 2;
+                this.collected = false;
+            }
+
+            update(scrollSpeed) {
+                this.x -= scrollSpeed;
+                this.phase += 0.075;
+                this.y = this.baseY + Math.sin(this.phase) * 7;
+            }
+
+            draw(ctx) {
+                if (this.collected) return;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+
+                if (this.type === 'CREST') {
+                    // Gentle floating & breathing animation for the Golden Crest
+                    const pulse = 1 + Math.sin(this.phase * 1.4) * 0.07;
+                    ctx.rotate(Math.sin(this.phase) * 0.14);
+                    ctx.scale(pulse, pulse);
+
+                    // Subtle golden aura ring behind the crest
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+                    ctx.beginPath();
+                    ctx.arc(0, 2, 22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    drawGoldenSwooshCrest(ctx, 0.48);
+                } else {
+                    // Aqua Bubble Shield Orb
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.35)';
+                    ctx.strokeStyle = '#cffafe';
+                    ctx.lineWidth = 2.8;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 16px Rubik, Fredoka, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🛡️', 0, 1);
+                }
+
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // 6. PARTICLES & FLOATING COMBO POPUPS
+        // ==========================================
+        function spawnParticle(x, y, vx, vy, r, color, alpha = 1) {
+            particles.push({ x, y, vx, vy, r, color, alpha });
+        }
+
+        function spawnFloatingText(text, x, y, color = '#fde047', scale = 1) {
+            floatingTexts.push({ text, x, y, vy: -1.6, alpha: 1.0, color, scale });
+        }
+
+        // ==========================================
+        // 7. ULTRA-CLEAN HIGH-CONTRAST OCEAN BACKGROUND
+        // (85% of the play viewport is kept completely unobstructed)
+        // ==========================================
+        let seabedOffset = 0;
+        let surfaceWaveOffset = 0;
+
+        function drawCleanOceanEnvironment(ctx, scrollSpeed) {
+            // 1. Crystal-clear Tropical Turquoise Gradient (High contrast against orange scooter & pink/purple corals)
+            const waterGrad = ctx.createLinearGradient(0, 0, 0, H);
+            waterGrad.addColorStop(0, '#38bdf8');    // Sunlit surface sky-aqua
+            waterGrad.addColorStop(0.12, '#06b6d4'); // Pure turquoise
+            waterGrad.addColorStop(0.78, '#0284c7'); // Clear ocean azure
+            waterGrad.addColorStop(1, '#0369a1');    // Deep reef blue at the very bottom
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Top Water Surface Shimmer Band (Only in the top 54px, never cluttering the middle!)
+            surfaceWaveOffset = (surfaceWaveOffset + scrollSpeed * 0.4) % 160;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
             ctx.beginPath();
-            ctx.arc(subX, subY, b.thickness * 0.5, 0, Math.PI * 2);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(W, 0);
+            ctx.lineTo(W, SURFACE_Y);
+            for (let x = W; x >= 0; x -= 80) {
+                const waveY = SURFACE_Y + Math.sin((x + surfaceWaveOffset) * 0.04) * 5;
+                ctx.lineTo(x, waveY);
+            }
+            ctx.closePath();
             ctx.fill();
-          }
+
+            // Thin bright surface foam line
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 40) {
+                const waveY = SURFACE_Y + Math.sin((x + surfaceWaveOffset) * 0.04) * 5;
+                if (x === 0) ctx.moveTo(x, waveY);
+                else ctx.lineTo(x, waveY);
+            }
+            ctx.stroke();
+
+            // 3. Bottom Golden Sand Seabed Strip (Only in the bottom 52px, keeping the play lane 100% clean)
+            seabedOffset = (seabedOffset + scrollSpeed) % 120;
+            const sandGrad = ctx.createLinearGradient(0, SEABED_Y, 0, H);
+            sandGrad.addColorStop(0, '#fcd34d');
+            sandGrad.addColorStop(1, '#d97706');
+            ctx.fillStyle = sandGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            ctx.lineTo(0, SEABED_Y);
+            for (let x = 0; x <= W + 60; x += 60) {
+                const duneY = SEABED_Y + Math.sin((x + seabedOffset) * 0.05) * 4;
+                ctx.lineTo(x, duneY);
+            }
+            ctx.lineTo(W, H);
+            ctx.closePath();
+            ctx.fill();
+
+            // Top edge border of the seabed
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let x = 0; x <= W + 60; x += 60) {
+                const duneY = SEABED_Y + Math.sin((x + seabedOffset) * 0.05) * 4;
+                if (x === 0) ctx.moveTo(x, duneY);
+                else ctx.lineTo(x, duneY);
+            }
+            ctx.stroke();
         }
 
-        ctx.strokeStyle = trunkGrad;
-        ctx.lineWidth = 22;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(centerX, baseY);
-        ctx.quadraticCurveTo(centerX - sway * 0.4, baseY + dir * (h * 0.5), centerX + sway * 0.5, tipY - dir * 10);
-        ctx.stroke();
-
-        for (let fork of [-12, 0, 12]) {
-          const fx = centerX + fork + sway * 0.6;
-          const fy = tipY - dir * (fork === 0 ? 4 : 9);
-          ctx.strokeStyle = theme.light;
-          ctx.lineWidth = 10;
-          ctx.beginPath();
-          ctx.moveTo(centerX + sway * 0.4, tipY - dir * 20);
-          ctx.lineTo(fx, fy);
-          ctx.stroke();
-
-          ctx.fillStyle = theme.tip;
-          ctx.beginPath();
-          ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+        // ==========================================
+        // 8. HUD & STATE HELPERS
+        // ==========================================
+        function updateHUDScore() {
+            document.getElementById('hud-score').textContent = score;
+            const badge = document.getElementById('combo-badge');
+            if (combo > 1) {
+                badge.classList.remove('hidden');
+                badge.textContent = `COMBO x${combo}`;
+            } else {
+                badge.classList.add('hidden');
+            }
         }
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        for (let py = 20; py < h - 22; py += 22) {
-          const cy = baseY + dir * py;
-          ctx.beginPath();
-          ctx.arc(centerX - 4, cy, 2.5, 0, Math.PI * 2);
-          ctx.arc(centerX + 5, cy + dir * 8, 2, 0, Math.PI * 2);
-          ctx.fill();
+        function updateHUDTurbo() {
+            const pct = turboTimer > 0
+                ? (turboTimer / 240) * 100
+                : (turboCharge / MAX_TURBO) * 100;
+            document.getElementById('turbo-bar').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            document.getElementById('turbo-status').textContent = turboTimer > 0
+                ? 'TURBO RUSH!'
+                : `${turboCharge}/${MAX_TURBO}`;
         }
 
-        ctx.fillStyle = theme.dark;
-        ctx.beginPath();
-        ctx.arc(centerX - 18, baseY, 16, 0, Math.PI * 2);
-        ctx.arc(centerX + 18, baseY, 16, 0, Math.PI * 2);
-        ctx.arc(centerX, baseY + dir * 4, 20, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      checkCollision(d) {
-        const hitboxPaddingX = 12;
-        const coralLeft = this.x + hitboxPaddingX;
-        const coralRight = this.x + this.width - hitboxPaddingX;
-
-        if (d.x + d.radius * 0.75 > coralLeft && d.x - d.radius * 0.75 < coralRight) {
-          if (d.y - d.radius * 0.75 < this.topHeight - 6 || d.y + d.radius * 0.75 > this.bottomY + 6) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      checkPearl(d) {
-        if (this.pearl.collected) return false;
-        const dist = Math.hypot(d.x - this.pearl.x, d.y - this.pearl.y);
-        if (dist < d.radius + this.pearl.radius + 8) {
-          this.pearl.collected = true;
-          return true;
-        }
-        return false;
-      }
-    }
-
-    class Bubble {
-      constructor(x, y, radius, vx = 0, vy = -1.6) {
-        this.x = x;
-        this.y = y;
-        this.radius = radius;
-        this.vx = vx;
-        this.vy = vy;
-        this.alpha = 0.75;
-      }
-      update(timeScale) {
-        this.x += this.vx * timeScale;
-        this.y += this.vy * timeScale;
-        this.alpha -= 0.008 * timeScale;
-      }
-      draw() {
-        if (this.alpha <= 0) return;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, this.alpha);
-        ctx.strokeStyle = '#e0f7fa';
-        ctx.lineWidth = 1.2;
-        ctx.fillStyle = 'rgba(224, 247, 250, 0.22)';
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    class FloatingText {
-      constructor(x, y, text, color = '#ffd700') {
-        this.x = x;
-        this.y = y;
-        this.text = text;
-        this.color = color;
-        this.alpha = 1;
-        this.vy = -1.5;
-      }
-      update(timeScale) {
-        this.y += this.vy * timeScale;
-        this.alpha -= 0.02 * timeScale;
-      }
-      draw() {
-        if (this.alpha <= 0) return;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, this.alpha);
-        ctx.fillStyle = this.color;
-        ctx.font = '900 19px Fredoka, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(0,0,0,0.8)';
-        ctx.shadowBlur = 5;
-        ctx.fillText(this.text, this.x, this.y);
-        ctx.restore();
-      }
-    }
-
-    let corals = [];
-    let bubbles = [];
-    let floatingTexts = [];
-    let gameSpeed = 5.5; // Đưa tốc độ gốc về 5.5
-    let spawnTimer = 0;
-
-    // Biến lưu thứ tự người chơi tự động
-    let playerSequence = 1;
-    try {
-      if (localStorage.getItem('vinpearl_seq')) {
-        playerSequence = parseInt(localStorage.getItem('vinpearl_seq'));
-      }
-    } catch (e) {}
-
-    function createBubbleBurst(x, y, count = 8) {
-      for (let i = 0; i < count; i++) {
-        bubbles.push(new Bubble(
-          x, y,
-          Math.random() * 4 + 2,
-          (Math.random() - 0.5) * 3.2,
-          (Math.random() - 0.5) * 3.2
-        ));
-      }
-    }
-
-    function startGame() {
-      audio.init();
-      audio.startBGM();
-      clearInterval(autoResetCountdown);
-
-      diver.reset();
-      corals = [];
-      bubbles = [];
-      floatingTexts = [];
-      score = 0;
-      pearlsCollected = 0;
-      combo = 1;
-      maxComboReached = 1;
-      comboTimer = 0;
-      
-      gameSpeed = 5.5; // KHỞI ĐỘNG VỚI TỐC ĐỘ 5.5
-      spawnTimer = 60;
-
-      scoreDisplay.textContent = score;
-      comboBadge.classList.add('scale-0');
-
-      gameState = STATE.PLAYING;
-      startOverlay.classList.add('hidden');
-      gameOverOverlay.classList.add('hidden');
-      hud.classList.remove('opacity-0');
-
-      diver.triggerJump();
-    }
-
-    function endGame() {
-      if (gameState !== STATE.PLAYING) return;
-      gameState = STATE.GAMEOVER;
-      isHoldingBoost = false;
-      audio.playHit();
-
-      finalScore.textContent = score;
-      finalPearls.textContent = pearlsCollected;
-      finalCombo.textContent = `x${maxComboReached}`;
-
-      let isNewRecord = false;
-      if (score > highScore) {
-        highScore = score;
-        highScoreDisplay.textContent = highScore;
-        isNewRecord = true;
-      }
-
-      if (isNewRecord && score > 0) {
-        newRecordBadge.classList.remove('hidden');
-      } else {
-        newRecordBadge.classList.add('hidden');
-      }
-
-      gameOverOverlay.classList.remove('hidden');
-
-      autoResetSeconds = 15;
-      autoResetTimerEl.textContent = `Returning to lobby screen in: ${autoResetSeconds}s`;
-      clearInterval(autoResetCountdown);
-      autoResetCountdown = setInterval(() => {
-        autoResetSeconds--;
-        if (autoResetSeconds <= 0) {
-          clearInterval(autoResetCountdown);
-          // Tự động lưu nếu người chơi bỏ đi không bấm nút
-          if (score > 0) {
-            const playerName = `Người chơi #${playerSequence}`;
-            playerSequence++;
-            try { localStorage.setItem('vinpearl_seq', playerSequence); } catch(e){}
-            
-            topScores.push({ name: playerName, score: score });
-            topScores.sort((a, b) => b.score - a.score);
-            topScores = topScores.slice(0, 5);
-            saveScores();
-            updateLeaderboardUI();
-          }
-          resetToIdle();
-        } else {
-          autoResetTimerEl.textContent = `Returning to lobby screen in: ${autoResetSeconds}s`;
-        }
-      }, 1000);
-    }
-
-    function resetToIdle() {
-      gameState = STATE.IDLE;
-      isHoldingBoost = false;
-      gameOverOverlay.classList.add('hidden');
-      startOverlay.classList.remove('hidden');
-      hud.classList.add('opacity-0');
-      diver.reset();
-    }
-
-    function onButtonPress() {
-      audio.init();
-      if (!audio.bgmPlaying && audio.soundEnabled) {
-        audio.startBGM();
-      }
-
-      if (gameState === STATE.IDLE) {
-        isHoldingBoost = true;
-        startGame();
-      } else if (gameState === STATE.PLAYING) {
-        isHoldingBoost = true;
-        diver.triggerJump();
-      } else if (gameState === STATE.GAMEOVER) {
-        startGame();
-      }
-    }
-
-    function onButtonRelease() {
-      isHoldingBoost = false;
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        if (!e.repeat) onButtonPress();
-      }
-    });
-    window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        onButtonRelease();
-      }
-    });
-    canvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      onButtonPress();
-    });
-    canvas.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      onButtonPress();
-    });
-    window.addEventListener('pointerup', () => onButtonRelease());
-    window.addEventListener('touchend', () => onButtonRelease());
-    window.addEventListener('pointercancel', () => onButtonRelease());
-
-    bigArcadeButton.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      onButtonPress();
-    });
-    tapToStartBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      onButtonPress();
-    });
-    retryBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      // XỬ LÝ LƯU THỨ TỰ NGƯỜI CHƠI TỰ ĐỘNG KHI BẤM NÚT "LƯU ĐIỂM & CHƠI LẠI"
-      if (score > 0) {
-        const playerName = `Người chơi #${playerSequence}`;
-        playerSequence++;
-        try { localStorage.setItem('vinpearl_seq', playerSequence); } catch(e){}
-        
-        topScores.push({ name: playerName, score: score });
-        topScores.sort((a, b) => b.score - a.score);
-        topScores = topScores.slice(0, 5);
-        saveScores();
-        updateLeaderboardUI();
-      }
-      onButtonPress();
-    });
-
-    bgmToggleBtn.addEventListener('click', () => {
-      const active = audio.toggleAudio();
-      if (active) {
-        bgmIcon.textContent = "🎵";
-        bgmLabel.textContent = "MUSIC: ON";
-      } else {
-        bgmIcon.textContent = "🔇";
-        bgmLabel.textContent = "MUSIC: OFF";
-      }
-    });
-
-    fullscreenBtn.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
-    });
-
-    leaderboardBtn.addEventListener('click', () => {
-      updateLeaderboardUI();
-      leaderboardModal.classList.remove('hidden');
-    });
-    closeLeaderboardBtn.addEventListener('click', () => leaderboardModal.classList.add('hidden'));
-    closeLeaderboardBtn2.addEventListener('click', () => leaderboardModal.classList.add('hidden'));
-
-    // --- GAME LOOP WITH DELTA TIME FIX ---
-    let lastTime = 0;
-
-    function gameLoop(timestamp) {
-      if (!lastTime) lastTime = timestamp;
-      let deltaTime = timestamp - lastTime;
-      lastTime = timestamp;
-
-      // Tính tỷ lệ bù đắp khung hình (Cơ sở chuẩn là 60FPS ~ 16.66ms/frame)
-      let timeScale = deltaTime / 16.6667;
-      
-      // MỞ RỘNG GIỚI HẠN BÙ TRỪ LÊN 5x CHO TIVI MI BOX (nếu tụt FPS xuống 12)
-      if (timeScale > 5) timeScale = 5; 
-      if (timeScale < 0.1) timeScale = 0.1;
-
-      ctx.clearRect(0, 0, width, height);
-
-      // 1. Background Tropical Fish School
-      ctx.save();
-      for (let f of backgroundFish) {
-        f.x -= f.speed * timeScale;
-        if (f.x < -30) {
-          f.x = width + 30;
-          f.y = Math.random() * (height - 90) + 40;
-        }
-        const fishY = f.y + Math.sin(Date.now() * 0.003 + f.sinOffset) * 6;
-
-        ctx.fillStyle = f.hue;
-        ctx.globalAlpha = 0.35;
-        ctx.beginPath();
-        ctx.ellipse(f.x, fishY, f.size, f.size * 0.45, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(f.x + f.size * 0.7, fishY);
-        ctx.lineTo(f.x + f.size * 1.4, fishY - f.size * 0.4);
-        ctx.lineTo(f.x + f.size * 1.4, fishY + f.size * 0.4);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // 2. Ambient Rising Ocean Bubbles
-      if (Math.random() < 0.07 * timeScale) {
-        bubbles.push(new Bubble(Math.random() * width, height + 10, Math.random() * 4.5 + 2, 0, -(Math.random() * 1.4 + 0.8)));
-      }
-      for (let i = bubbles.length - 1; i >= 0; i--) {
-        bubbles[i].update(timeScale);
-        bubbles[i].draw();
-        if (bubbles[i].alpha <= 0 || bubbles[i].y < -20) {
-          bubbles.splice(i, 1);
-        }
-      }
-
-      // 3. Active Gameplay Logic
-      if (gameState === STATE.PLAYING) {
-        diver.update(timeScale);
-
-        // Tốc độ trôi cơ bản (từ 5.5 lên tối đa 6.3)
-        gameSpeed = 5.5 + Math.min(pearlsCollected * 0.08, 0.8);
-
-        spawnTimer += 1 * timeScale;
-        // Chỉnh lại thời gian đợi san hô để phù hợp với tốc độ 5.5
-        if (spawnTimer > 70) {
-          corals.push(new CoralReefObstacle(width + 40));
-          spawnTimer = 0;
+        function updateHUDShield() {
+            const sb = document.getElementById('shield-badge');
+            if (player.hasShield) sb.classList.remove('hidden');
+            else sb.classList.add('hidden');
         }
 
-        if (comboTimer > 0) {
-          comboTimer -= 1 * timeScale;
-          if (comboTimer <= 0) {
+        function activateTurboDash() {
+            turboTimer = 240; // 4 seconds at 60fps
+            turboCharge = 0;
+            sfxTurboStart();
+            spawnFloatingText('TURBO FULL!', player.x + 40, player.y - 45, '#fde047', 1.35);
+            updateHUDTurbo();
+        }
+
+        function triggerGameOver() {
+            if (gameState === 'GAMEOVER') return;
+            gameState = 'GAMEOVER';
+            stopBGM();
+            sfxCrash();
+            screenShake = 14;
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('water_scooter_coral_rush_best', highScore);
+                document.getElementById('hud-best').textContent = highScore;
+            }
+
+            // Update Custom Crest Rank Colors & Title on Game Over Modal
+            const medalBadge = document.getElementById('medal-badge');
+            const medalName = document.getElementById('medal-name');
+            const stop1 = document.getElementById('medal-stop-1');
+            const stop2 = document.getElementById('medal-stop-2');
+            const stop3 = document.getElementById('medal-stop-3');
+
+            if (score >= 40) {
+                medalName.textContent = 'DIAMOND CREST';
+                medalName.className = 'font-arcade text-xs font-black tracking-wider uppercase text-cyan-300 mt-1.5';
+                medalBadge.className = 'w-16 h-16 rounded-full bg-cyan-500/20 border-2 border-cyan-300 flex items-center justify-center p-2.5 shadow-inner';
+                stop1.setAttribute('stop-color', '#0284C7');
+                stop2.setAttribute('stop-color', '#38BDF8');
+                stop3.setAttribute('stop-color', '#E0F2FE');
+            } else if (score >= 25) {
+                medalName.textContent = 'GOLD CREST';
+                medalName.className = 'font-arcade text-xs font-black tracking-wider uppercase text-amber-300 mt-1.5';
+                medalBadge.className = 'w-16 h-16 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center p-2.5 shadow-inner';
+                stop1.setAttribute('stop-color', '#D97706');
+                stop2.setAttribute('stop-color', '#F59E0B');
+                stop3.setAttribute('stop-color', '#FDE047');
+            } else if (score >= 12) {
+                medalName.textContent = 'SILVER CREST';
+                medalName.className = 'font-arcade text-xs font-black tracking-wider uppercase text-slate-200 mt-1.5';
+                medalBadge.className = 'w-16 h-16 rounded-full bg-slate-400/20 border-2 border-slate-300 flex items-center justify-center p-2.5 shadow-inner';
+                stop1.setAttribute('stop-color', '#64748B');
+                stop2.setAttribute('stop-color', '#CBD5E1');
+                stop3.setAttribute('stop-color', '#F8FAFC');
+            } else {
+                medalName.textContent = 'AMBER CREST';
+                medalName.className = 'font-arcade text-xs font-black tracking-wider uppercase text-orange-300 mt-1.5';
+                medalBadge.className = 'w-16 h-16 rounded-full bg-orange-500/20 border-2 border-orange-400 flex items-center justify-center p-2.5 shadow-inner';
+                stop1.setAttribute('stop-color', '#9A3412');
+                stop2.setAttribute('stop-color', '#EA580C');
+                stop3.setAttribute('stop-color', '#FDBA74');
+            }
+
+            document.getElementById('go-score').textContent = score;
+            document.getElementById('go-best').textContent = highScore;
+            document.getElementById('go-crests').textContent = crestsCollectedTotal;
+            document.getElementById('go-rings').textContent = pearlRingsCollected;
+            document.getElementById('go-combo').textContent = `x${maxCombo}`;
+
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.remove('hidden');
+        }
+
+        function startNewGame() {
+            ensureAudio();
+            gameState = 'PLAYING';
+            score = 0;
             combo = 1;
-            comboBadge.classList.add('scale-0');
-            comboTimer = 0;
-          }
+            maxCombo = 1;
+            pearlRingsCollected = 0;
+            crestsCollectedTotal = 0;
+            turboCharge = 0;
+            turboTimer = 0;
+            spawnCounter = 75;
+            obstacles = [];
+            collectibles = [];
+            particles = [];
+            floatingTexts = [];
+
+            player.reset();
+            updateHUDScore();
+            updateHUDTurbo();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('pause-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+
+            startCheerfulBGM();
         }
 
-        for (let i = corals.length - 1; i >= 0; i--) {
-          const c = corals[i];
-          c.update(gameSpeed, timeScale);
-          c.draw();
+        // ==========================================
+        // 9. MAIN GAME LOOP
+        // ==========================================
+        function gameLoop() {
+            frameCount++;
+            ctx.save();
 
-          // Collect Pearl
-          if (c.checkPearl(diver)) {
-            const isGolden = c.pearl.isGolden;
-            audio.playPearl(isGolden);
+            // Optional brief screen shake on impact
+            if (screenShake > 0) {
+                const dx = (Math.random() - 0.5) * screenShake;
+                const dy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(dx, dy);
+                screenShake *= 0.85;
+                if (screenShake < 0.5) screenShake = 0;
+            }
 
-            pearlsCollected++;
-            const basePts = isGolden ? 30 : 10;
-            const earned = basePts * combo;
-            score += earned;
-            scoreDisplay.textContent = score;
+            // Calculate current scroll speed
+            const baseSpeed = 4.2 + Math.min(2.2, score * 0.045);
+            const currentSpeed = (gameState === 'PLAYING')
+                ? (turboTimer > 0 ? baseSpeed * 1.85 : baseSpeed)
+                : 1.5;
 
-            combo = Math.min(combo + 1, 5);
-            if (combo > maxComboReached) maxComboReached = combo;
-            comboTimer = 250;
-            comboDisplay.textContent = `x${combo}`;
-            comboBadge.classList.remove('scale-0');
+            // 1. Draw Ultra-Clean High-Contrast Ocean Environment
+            drawCleanOceanEnvironment(ctx, currentSpeed);
 
-            floatingTexts.push(new FloatingText(
-              c.pearl.x,
-              c.pearl.y,
-              isGolden ? `+${earned} GOLDEN PEARL!` : `+${earned} PTS`,
-              isGolden ? '#ffd700' : '#90e0ef'
-            ));
-            createBubbleBurst(c.pearl.x, c.pearl.y, isGolden ? 15 : 9);
-          }
+            if (gameState === 'PLAYING') {
+                // Handle Turbo Timer countdown
+                if (turboTimer > 0) {
+                    turboTimer--;
+                    updateHUDTurbo();
+                }
 
-          if (!c.passed && c.x + c.width < diver.x) {
-            c.passed = true;
-          }
+                // Spawn Coral Gates & Collectibles
+                spawnCounter++;
+                const spawnInterval = turboTimer > 0 ? 58 : Math.max(82, 108 - Math.floor(score * 0.5));
+                if (spawnCounter >= spawnInterval) {
+                    spawnCounter = 0;
+                    const gate = new CoralGate();
+                    obstacles.push(gate);
 
-          if (c.checkCollision(diver)) {
-            endGame();
-          }
+                    // Spawn a Collectible (Golden Swoosh Crest or Bubble Shield) safely in the path between gates
+                    if (Math.random() < 0.75) {
+                        const itemX = gate.x + gate.width + 135;
+                        const itemY = SURFACE_Y + 110 + Math.random() * (SEABED_Y - SURFACE_Y - 220);
+                        const type = (!player.hasShield && Math.random() < 0.16) ? 'SHIELD' : 'CREST';
+                        collectibles.push(new Collectible(itemX, itemY, type));
+                    }
+                }
 
-          if (c.x + c.width < -60) {
-            corals.splice(i, 1);
-          }
+                // Update & Draw Obstacles
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const ob = obstacles[i];
+                    ob.update(currentSpeed);
+                    ob.draw(ctx);
+
+                    // Check Golden Pearl Ring bonus
+                    if (ob.hasPearlRing && !ob.ringCollected) {
+                        const ringX = ob.x + ob.width / 2;
+                        const ringY = ob.centerY;
+                        if (Math.hypot(player.x - ringX, player.y - ringY) < 46) {
+                            ob.ringCollected = true;
+                            pearlRingsCollected++;
+                            combo = Math.min(5, combo + 1);
+                            if (combo > maxCombo) maxCombo = combo;
+                            const bonus = 2;
+                            score += bonus;
+                            sfxPerfectRing();
+                            spawnFloatingText(`PERFECT! +${bonus}`, ringX, ringY - 25, '#fde047', 1.2);
+                            updateHUDScore();
+                        }
+                    }
+
+                    // Check passing the gate
+                    if (!ob.passed && ob.x + ob.width < player.x - 30) {
+                        ob.passed = true;
+                        // If gate had a ring and player missed it, reset combo to 1
+                        if (ob.hasPearlRing && !ob.ringCollected) {
+                            combo = 1;
+                        }
+                        score += combo;
+                        sfxPassGate(combo);
+                        spawnFloatingText(`+${combo}`, player.x, player.y - 38, '#ffffff', 1.0);
+                        updateHUDScore();
+                    }
+
+                    // Check Collision with Coral Pillars
+                    const pxLeft = player.x - player.hitboxWidth * 0.42;
+                    const pxRight = player.x + player.hitboxWidth * 0.48;
+                    const pyTop = player.y - player.hitboxHeight * 0.42;
+                    const pyBottom = player.y + player.hitboxHeight * 0.42;
+
+                    if (pxRight > ob.x + 8 && pxLeft < ob.x + ob.width - 8) {
+                        const hitTop = !ob.smashedTop && (pyTop < ob.topHeight);
+                        const hitBottom = !ob.smashedBottom && (pyBottom > ob.bottomY);
+
+                        if (hitTop || hitBottom) {
+                            if (turboTimer > 0) {
+                                // Turbo Mode smashes right through the coral!
+                                if (hitTop) ob.smashedTop = true;
+                                if (hitBottom) ob.smashedBottom = true;
+                                score += 3;
+                                screenShake = 7;
+                                sfxPassGate(4);
+                                spawnFloatingText('SMASH! +3', ob.x + 40, player.y, '#fb923c', 1.25);
+                                for (let k = 0; k < 14; k++) {
+                                    spawnParticle(
+                                        ob.x + ob.width / 2,
+                                        player.y,
+                                        (Math.random() - 0.3) * 8,
+                                        (Math.random() - 0.5) * 8,
+                                        Math.random() * 6 + 3,
+                                        ob.theme.main,
+                                        1
+                                    );
+                                }
+                                updateHUDScore();
+                            } else if (player.invulnerableTimer > 0) {
+                                // Ignore while blinking
+                            } else if (player.hasShield) {
+                                player.hasShield = false;
+                                player.invulnerableTimer = 65;
+                                combo = 1;
+                                screenShake = 9;
+                                sfxShieldBreak();
+                                spawnFloatingText('SHIELD BLOCK!', player.x, player.y - 35, '#67e8f9', 1.2);
+                                updateHUDShield();
+                                updateHUDScore();
+                            } else {
+                                triggerGameOver();
+                            }
+                        }
+                    }
+
+                    if (ob.x + ob.width < -100) {
+                        obstacles.splice(i, 1);
+                    }
+                }
+
+                // Update & Draw Collectibles
+                for (let i = collectibles.length - 1; i >= 0; i--) {
+                    const item = collectibles[i];
+                    item.update(currentSpeed);
+                    item.draw(ctx);
+
+                    if (!item.collected && Math.hypot(player.x - item.x, player.y - item.y) < 52) {
+                        item.collected = true;
+                        if (item.type === 'CREST') {
+                            crestsCollectedTotal++;
+                            score += 5;
+                            sfxCrestPickup();
+                            spawnFloatingText('CREST +5', item.x, item.y - 18, '#fde047', 1.1);
+                            // Burst of golden particles when collecting the Golden Crest
+                            for (let k = 0; k < 10; k++) {
+                                spawnParticle(
+                                    item.x,
+                                    item.y,
+                                    (Math.random() - 0.5) * 6,
+                                    (Math.random() - 0.5) * 6,
+                                    Math.random() * 4.5 + 2,
+                                    '#facc15',
+                                    0.95
+                                );
+                            }
+                            if (turboTimer === 0) {
+                                turboCharge++;
+                                if (turboCharge >= MAX_TURBO) {
+                                    activateTurboDash();
+                                } else {
+                                    updateHUDTurbo();
+                                }
+                            }
+                            updateHUDScore();
+                        } else if (item.type === 'SHIELD') {
+                            player.hasShield = true;
+                            sfxPerfectRing();
+                            spawnFloatingText('SHIELD UP!', item.x, item.y - 18, '#67e8f9', 1.15);
+                            updateHUDShield();
+                        }
+                    }
+
+                    if (item.x < -60 || item.collected) {
+                        if (item.collected) collectibles.splice(i, 1);
+                        else if (item.x < -60) collectibles.splice(i, 1);
+                    }
+                }
+
+                // Update & Draw Player
+                player.update();
+                player.draw(ctx);
+
+            } else if (gameState === 'START') {
+                // Smooth preview hover on the Start Screen
+                player.x = W / 2 - 20;
+                player.y = H / 2 - 5 + Math.sin(frameCount * 0.05) * 12;
+                player.angle = Math.cos(frameCount * 0.05) * 0.06;
+                player.finPhase += 0.22;
+                if (frameCount % 4 === 0) {
+                    spawnParticle(player.x + 15, player.y + 24, -3.5, (Math.random() - 0.5) * 1.5, Math.random() * 4 + 2, '#ffffff', 0.8);
+                }
+                player.draw(ctx);
+            } else {
+                // PAUSED or GAMEOVER: keep scene drawn cleanly
+                obstacles.forEach(ob => ob.draw(ctx));
+                collectibles.forEach(it => it.draw(ctx));
+                player.draw(ctx);
+            }
+
+            // Update & Draw Crisp Thruster Bubbles / Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (gameState !== 'PAUSED') {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.alpha -= 0.032;
+                }
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            ctx.globalAlpha = 1;
+
+            // Update & Draw Floating Score/Combo Texts
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = `900 ${Math.round(22 * ft.scale)}px Rubik, Fredoka, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(2, 6, 23, 0.75)';
+                ctx.shadowBlur = 6;
+                ctx.shadowOffsetY = 3;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 5;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+
+                if (gameState !== 'PAUSED') {
+                    ft.y += ft.vy;
+                    ft.alpha -= 0.024;
+                }
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            ctx.restore();
+            requestAnimationFrame(gameLoop);
         }
-      } else if (gameState === STATE.IDLE) {
-        const t = Date.now() * 0.003;
-        diver.y = height * 0.46 + Math.sin(t) * 12;
-        diver.angle = Math.cos(t) * 0.08;
-        diver.kickPhase += 0.14 * timeScale;
-      }
 
-      // Draw Boy Diver on Sea Scooter
-      diver.draw();
-
-      // 4. Floating Score Popups
-      for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        floatingTexts[i].update(timeScale);
-        floatingTexts[i].draw();
-        if (floatingTexts[i].alpha <= 0) {
-          floatingTexts.splice(i, 1);
+        // ==========================================
+        // 10. 1-BUTTON INPUT & UI LISTENERS
+        // ==========================================
+        function triggerOneButtonInput() {
+            if (gameState === 'PLAYING') {
+                player.flap();
+            }
         }
-      }
 
-      // 5. Golden Sandy Seabed & Decorative Mini Reefs
-      ctx.fillStyle = '#e9c46a';
-      ctx.fillRect(0, height - 18, width, 18);
-      ctx.fillStyle = '#f4a261';
-      ctx.fillRect(0, height - 18, width, 4);
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (gameState === 'PLAYING') {
+                    triggerOneButtonInput();
+                } else if (gameState === 'START') {
+                    startNewGame();
+                } else if (gameState === 'GAMEOVER') {
+                    startNewGame();
+                } else if (gameState === 'PAUSED') {
+                    togglePause();
+                }
+            } else if (e.code === 'KeyP') {
+                if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                    togglePause();
+                }
+            }
+        });
 
-      requestAnimationFrame(gameLoop);
-    }
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            triggerOneButtonInput();
+        });
 
-    window.onload = function() {
-      resizeCanvas();
-      diver.reset();
-      requestAnimationFrame(gameLoop);
-    };
-  </script>
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('hud-sound-icon').textContent = icon;
+            document.getElementById('start-sound-icon').textContent = icon;
+            document.getElementById('start-sound-label').textContent = soundEnabled ? 'SOUND: ON' : 'SOUND: OFF';
+            if (!soundEnabled) stopBGM();
+            else if (gameState === 'PLAYING') startCheerfulBGM();
+        }
+
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                document.getElementById('pause-screen').classList.remove('hidden');
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                document.getElementById('pause-screen').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('play-btn').addEventListener('click', startNewGame);
+        document.getElementById('restart-btn').addEventListener('click', startNewGame);
+        document.getElementById('resume-btn').addEventListener('click', togglePause);
+        document.getElementById('hud-pause-btn').addEventListener('click', togglePause);
+        document.getElementById('hud-sound-btn').addEventListener('click', toggleSound);
+        document.getElementById('start-sound-btn').addEventListener('click', toggleSound);
+
+        // Start animation loop
+        requestAnimationFrame(gameLoop);
+    </script>
 </body>
 </html>
